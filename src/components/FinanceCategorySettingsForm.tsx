@@ -275,7 +275,7 @@ function CategoryTreeEditor({
 }) {
   const [draft, setDraft] = useState('')
 
-  function addshell() {
+  function addRoot() {
     const s = draft.trim()
     if (!s) return
     if (tree.some((n) => n.name === s)) {
@@ -310,7 +310,7 @@ function CategoryTreeEditor({
         ) : (
           tree.map((node, i) => (
             <TreeNodeEditor
-              key={`shell-${node.name}-${i}`}
+              key={`root-${node.name}-${i}`}
               node={node}
               depth={1}
               pathLabel={node.name}
@@ -338,13 +338,13 @@ function CategoryTreeEditor({
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault()
-              addshell()
+              addRoot()
             }
           }}
         />
         <button
           type="button"
-          onClick={addshell}
+          onClick={addRoot}
           className="rounded-xl bg-zinc-900 px-3 py-2 text-sm font-semibold text-white"
         >
           新增

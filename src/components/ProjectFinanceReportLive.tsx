@@ -13,7 +13,7 @@ export default function ProjectFinanceReportLive({ data }: { data: ProjectFinanc
       <div className="no-print flex flex-wrap gap-2">
         <QuoteDomPdfButton
           quoteNumber={fileName}
-          shellId="project-finance-report-shell"
+          rootId="project-finance-report-root"
           missingLabel="找不到財務報告內容"
         />
         <PrintButton />

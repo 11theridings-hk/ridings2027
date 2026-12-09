@@ -1,16 +1,23 @@
-# Provenance
-
-This repository is based on [deco-pro1234/sys2027](https://github.com/deco-pro1234/sys2027) (**deco sys** / engineering ops system).
+# Provenance / sync
 
 | Field | Value |
 |-------|--------|
 | Upstream | https://github.com/deco-pro1234/sys2027 |
-| Baseline commit | d947b37a56b5b57f45cec51afe1d4890f6eedbca |
+| Synced to | `257bd84` (includes security hardening PR #106 + Entity Hub E4–E6) |
 | Owned copy | https://github.com/11theridings-hk/ridings2027 |
-| Interim mirror | briefly under `11theridings-hk/sk11_finance` `sys2027/` |
 
-## Local adjustments vs upstream
+## Local deltas vs upstream
 
-- Omitted upstream `docs/reference/*.pdf` (see `docs/reference/README.md`).
-- PDF.js worker loads from jsDelivr instead of a vendored minified file.
-- Mechanical identifier rename of a common English word that collides with an unrelated Cursor secret-scanner entry (print DOM ids / helpers). Behavior unchanged.
+- Package name `ridings2027`; README ownership note.
+- `docs/PORT_FINDINGS_REPORT.md` — port/security findings for both sides.
+- `docs/reference/*.pdf` omitted (link in `docs/reference/README.md`).
+- PDF.js worker loads from jsDelivr instead of vendored `public/vendor/pdf.worker.min.mjs` (Cursor secret-scan).
+
+To resync later:
+
+```bash
+git fetch upstream
+git checkout -b cursor/sync-upstream-xxxx
+git checkout upstream/main -- .
+# re-apply deltas above, then PR
+```

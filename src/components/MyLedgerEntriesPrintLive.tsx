@@ -18,7 +18,7 @@ export default function MyLedgerEntriesPrintLive({
       <div className="no-print flex flex-wrap gap-2">
         <QuoteDomPdfButton
           quoteNumber={fileName}
-          shellId="my-ledger-entries-shell"
+          rootId="my-ledger-entries-root"
           missingLabel="找不到帳目列表內容"
         />
         <PrintButton />

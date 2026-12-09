@@ -51,7 +51,7 @@ export default async function ScheduleListPrintPage({
       <AutoDownloadPdf
         enabled={sp.autodownload === '1'}
         quoteNumber={fileName}
-        shellId="schedule-list-print-shell"
+        rootId="schedule-list-print-root"
       />
       <div className="no-print flex flex-wrap items-center justify-between gap-2">
         <Link href="/schedule" className="text-sm font-medium text-zinc-600">
@@ -60,7 +60,7 @@ export default async function ScheduleListPrintPage({
         <div className="flex flex-wrap gap-2">
           <QuoteDomPdfButton
             quoteNumber={fileName}
-            shellId="schedule-list-print-shell"
+            rootId="schedule-list-print-root"
             missingLabel="找不到列表內容"
           />
           <PrintButton />

@@ -26,7 +26,7 @@ export default function CustomerArStatementLive({
       <div className="no-print flex flex-wrap gap-2">
         <QuoteDomPdfButton
           quoteNumber={fileName}
-          shellId="customer-ar-statement-shell"
+          rootId="customer-ar-statement-root"
           missingLabel="找不到對帳單內容"
         />
         <PrintButton />

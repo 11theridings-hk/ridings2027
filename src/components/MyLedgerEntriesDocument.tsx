@@ -32,7 +32,7 @@ export default function MyLedgerEntriesDocument({
   return (
     <>
       <style>{`
-#my-ledger-entries-shell {
+#my-ledger-entries-root {
   width: 210mm;
   max-width: 100%;
   margin: 0 auto;
@@ -43,24 +43,24 @@ export default function MyLedgerEntriesDocument({
   font-size: 12px;
   line-height: 1.45;
 }
-#my-ledger-entries-shell * { box-sizing: border-box; }
-#my-ledger-entries-shell h1 { margin: 0; font-size: 18px; font-weight: 800; }
-#my-ledger-entries-shell .meta { margin-top: 6px; font-size: 11px; color: #52525b; }
-#my-ledger-entries-shell .sum {
+#my-ledger-entries-root * { box-sizing: border-box; }
+#my-ledger-entries-root h1 { margin: 0; font-size: 18px; font-weight: 800; }
+#my-ledger-entries-root .meta { margin-top: 6px; font-size: 11px; color: #52525b; }
+#my-ledger-entries-root .sum {
   display: flex; flex-wrap: wrap; gap: 16px;
   margin: 14px 0; padding: 10px 0; border-top: 1px solid #e4e4e7; border-bottom: 1px solid #e4e4e7;
 }
-#my-ledger-entries-shell table { width: 100%; border-collapse: collapse; }
-#my-ledger-entries-shell th, #my-ledger-entries-shell td {
+#my-ledger-entries-root table { width: 100%; border-collapse: collapse; }
+#my-ledger-entries-root th, #my-ledger-entries-root td {
   border-bottom: 1px solid #e4e4e7; padding: 6px 4px; text-align: left; vertical-align: top;
 }
-#my-ledger-entries-shell th { font-size: 10px; color: #71717a; font-weight: 700; }
-#my-ledger-entries-shell .right { text-align: right; }
+#my-ledger-entries-root th { font-size: 10px; color: #71717a; font-weight: 700; }
+#my-ledger-entries-root .right { text-align: right; }
 @media print {
-  #my-ledger-entries-shell { width: 100%; border: none; padding: 0; }
+  #my-ledger-entries-root { width: 100%; border: none; padding: 0; }
 }
       `}</style>
-      <article id="my-ledger-entries-shell">
+      <article id="my-ledger-entries-root">
         <h1>我的帳目列表</h1>
         <div className="meta">
           建立者：{data.userName}

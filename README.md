@@ -4,7 +4,7 @@ Greenfield 專案：**報價 → 正式訂單 → 項目（動態／排程／後
 
 不是舊 deco_sys 項目管理的延續。
 
-本倉庫為 `11theridings-hk/ridings2027`，依 [deco-pro1234/sys2027](https://github.com/deco-pro1234/sys2027) 建立的獨立開發副本。詳見 [`UPSTREAM.md`](./UPSTREAM.md)。
+本倉庫為 `11theridings-hk/ridings2027`，與上游 [deco-pro1234/sys2027](https://github.com/deco-pro1234/sys2027) 對齊的獨立開發副本。詳見 [`UPSTREAM.md`](./UPSTREAM.md)。
 
 | 文件 | 用途 |
 |------|------|
@@ -40,7 +40,7 @@ npm run dev
 摘要：連 GitHub `main` → 加 PostgreSQL → 掛 `DATABASE_URL` → 設 `AUTH_SECRET` 等 → Generate Domain。  
 `start:prod` 會自動 `prisma migrate deploy` + ensure-admin。部署後可再跑一次 `npm run db:seed`。
 
-Default seed admin: `admin@example.com` / `changeme123` (or `SEED_ADMIN_PASSWORD`).
+Default seed admin: `admin@example.com` / `changeme123` (or `SEED_ADMIN_PASSWORD` on first create only). To reset later: set `SEED_ADMIN_PASSWORD` + `RESET_ADMIN_PASSWORD=true` for one deploy.
 
 ## Roles
 

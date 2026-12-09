@@ -53,7 +53,7 @@ export default async function ScheduleCalendarPrintPage({
       <AutoDownloadPdf
         enabled={sp.autodownload === '1'}
         quoteNumber={fileName}
-        shellId="schedule-calendar-print-shell"
+        rootId="schedule-calendar-print-root"
       />
       <div className="no-print flex flex-wrap items-center justify-between gap-2">
         <Link href="/schedule" className="text-sm font-medium text-zinc-600">
@@ -62,7 +62,7 @@ export default async function ScheduleCalendarPrintPage({
         <div className="flex flex-wrap gap-2">
           <QuoteDomPdfButton
             quoteNumber={fileName}
-            shellId="schedule-calendar-print-shell"
+            rootId="schedule-calendar-print-root"
             missingLabel="找不到月曆內容"
           />
           <PrintButton />
