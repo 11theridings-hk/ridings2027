@@ -2,7 +2,7 @@
 
 > 時間：2026-12-09（Asia/Hong_Kong）  
 > 來源：`deco-pro1234/sys2027` → `11theridings-hk/ridings2027`  
-> 鏡像基準：`d947b37`｜已對齊上游：`257bd84`（含安全修復 #106 + Entity Hub E4–E6）  
+> 鏡像基準：`d947b37`｜已對齊上游：`52bb1eb`（含 finance category collapse #107；先前安全修復 #106 + Entity Hub E4–E6）  
 > 安全修復 PR：https://github.com/11theridings-hk/ridings2027/pull/1  
 > 暫存 PR（已關閉、未合併）：https://github.com/11theridings-hk/Sk11_finance/pull/41
 
