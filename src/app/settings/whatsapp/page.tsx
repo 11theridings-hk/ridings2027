@@ -68,7 +68,7 @@ export default async function WhatsAppSettingsPage() {
   }> = []
   let recentGroupJids: Array<{ jid: string; lastSeenAt: string; sampleText: string | null }> = []
   let routedGroupJids: string[] = []
-  let inboundStats = {
+  const inboundStats = {
     total: 0,
     groupCount: 0,
     dmCount: 0,

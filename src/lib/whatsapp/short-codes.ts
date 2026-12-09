@@ -1,5 +1,14 @@
 import { listAllSkills } from '@/lib/whatsapp/skills/registry'
-import type { AnalyzeResult, WhatsAppIntent } from '@/lib/whatsapp/skills/types'
+import type {
+  AnalyzeResult,
+  IntentFieldsBag,
+  WhatsAppIntent,
+} from '@/lib/whatsapp/skills/types'
+import {
+  extractCompanyPeriodFields,
+  extractMonthFields,
+} from '@/lib/whatsapp/period-fields'
+import { extractEntityQuery } from '@/lib/whatsapp/resolve-entity'
 
 function escapeRegExp(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -38,17 +47,6 @@ function lineField(text: string, labels: string[]) {
   return ''
 }
 
-function extractMonthFields(text: string): { month?: string; monthOffset?: number } {
-  const ym = text.match(/(20\d{2})\s*[-/年]\s*(\d{1,2})\s*月?/)
-  if (ym) {
-    return { month: `${ym[1]}-${String(Number(ym[2])).padStart(2, '0')}` }
-  }
-  if (/下下?個?月|next\s*month/i.test(text)) return { monthOffset: 1 }
-  if (/上個?月|last\s*month|prev/i.test(text)) return { monthOffset: -1 }
-  if (/本月|這個月|今個月|this\s*month/i.test(text)) return { monthOffset: 0 }
-  return { monthOffset: 0 }
-}
-
 function extractProjectKey(text: string): string {
   const labeled = lineField(text, ['項目編號', '項目', '編號', 'project', 'code'])
   if (labeled) {
@@ -69,27 +67,54 @@ function extractQuoteKey(text: string): string {
   return ''
 }
 
-function extractCompanyPeriodFields(text: string): Record<string, unknown> {
-  if (
-    (/(20\d{2})\s*年/.test(text) || /全年|整年|本年|今年|this\s*year/i.test(text)) &&
-    !/\d{1,2}\s*月/.test(text) &&
-    !/本月|上月|下月|這個月|今個月/i.test(text)
-  ) {
-    const y = text.match(/(20\d{2})\s*年/)
-    if (y) return { mode: 'year', year: Number(y[1]) }
-    return { mode: 'year' }
-  }
-  return { mode: 'month', ...extractMonthFields(text) }
-}
-
 function fieldsForIntent(intent: WhatsAppIntent, rest: string): {
-  fields: Record<string, unknown>
+  fields: IntentFieldsBag
   missing: string[]
 } {
   const t = rest.trim()
   switch (intent) {
     case 'company_finance_report':
       return { fields: extractCompanyPeriodFields(t || '本月'), missing: [] }
+    case 'entity_finance_report': {
+      const period = extractCompanyPeriodFields(t || '本月')
+      // Prefer labeled entity; else strip period words from rest for name query
+      let entityQuery = extractEntityQuery(t)
+      if (!entityQuery && t) {
+        entityQuery = t
+          .replace(/(20\d{2})\s*年/g, ' ')
+          .replace(/([一二三四五六七八九十]+|\d{1,2})\s*月份?/g, ' ')
+          .replace(/本月|上月|下月|這個月|今個月|全年|整年|本年|今年/gi, ' ')
+          .replace(/mode\s*=\s*\w+/gi, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+      }
+      return {
+        fields: { ...period, entityQuery },
+        missing: entityQuery ? [] : ['entityQuery'],
+      }
+    }
+    case 'list_entity_contacts': {
+      let entityQuery = extractEntityQuery(t)
+      if (!entityQuery && t) {
+        entityQuery = t
+          .replace(/實體\s*通訊錄|通訊錄|聯絡人|聯繫人|contacts?/gi, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+      }
+      return {
+        fields: { entityQuery },
+        missing: entityQuery ? [] : ['entityQuery'],
+      }
+    }
+    case 'global_search': {
+      const query = t
+        .replace(/^(全局\s*)?(搜尋|搜索|查找|找)\s*/i, '')
+        .trim()
+      return {
+        fields: query ? { query } : {},
+        missing: query ? [] : ['query'],
+      }
+    }
     case 'project_finance_report': {
       const projectCode = extractProjectKey(t)
       return {

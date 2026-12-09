@@ -10,6 +10,7 @@ import {
   listWhatsAppTargetsByRoles,
   type DigestDispatchResult,
 } from './dispatch-whatsapp'
+import { formatRelationInline } from './relation-labels'
 
 /** Upcoming AR/AP window in the daily cash report (calendar days inclusive). */
 export const FINANCE_DUE_SOON_DAYS = 7
@@ -29,13 +30,16 @@ async function collectArApSnapshot() {
   const soonEnd = new Date(today.getTime() + (FINANCE_DUE_SOON_DAYS + 1) * 24 * 60 * 60 * 1000)
   const dayKey = dayKeyFrom(now)
 
-  const [arDueSoon, arOverdue, payables, targets] = await Promise.all([
+  const [arDueSoon, arOverdue, payables, targets, recurringDue] = await Promise.all([
     prisma.receivable.findMany({
       where: {
         status: { in: ['DUE', 'PARTIAL', 'OVERDUE'] },
         dueDate: { gte: today, lt: soonEnd },
       },
-      include: { project: { select: { code: true, title: true } } },
+      include: {
+        project: { select: { code: true, title: true } },
+        entity: { select: { name: true, code: true } },
+      },
       orderBy: { dueDate: 'asc' },
       take: 80,
     }),
@@ -44,7 +48,10 @@ async function collectArApSnapshot() {
         status: { notIn: ['PAID', 'WAIVED'] },
         dueDate: { not: null, lt: today },
       },
-      include: { project: { select: { code: true, title: true } } },
+      include: {
+        project: { select: { code: true, title: true } },
+        entity: { select: { name: true, code: true } },
+      },
       orderBy: { dueDate: 'asc' },
       take: 80,
     }),
@@ -55,11 +62,22 @@ async function collectArApSnapshot() {
         isPayable: true,
         payablePaidAt: null,
       },
-      include: { project: { select: { code: true, title: true } } },
+      include: {
+        project: { select: { code: true, title: true } },
+        entity: { select: { name: true, code: true } },
+      },
       orderBy: [{ payableDueDate: 'asc' }, { date: 'asc' }],
       take: 100,
     }),
     listWhatsAppTargetsByRoles(['ADMIN', 'FINANCE']),
+    (async () => {
+      try {
+        const { listDueRecurringOccurrences } = await import('@/lib/ledger-recurring')
+        return await listDueRecurringOccurrences()
+      } catch {
+        return []
+      }
+    })(),
   ])
 
   const arDueSoonOpen = arDueSoon
@@ -86,11 +104,13 @@ async function collectArApSnapshot() {
     apDueSoon,
     apNoDue,
     payables,
+    recurringDue,
     arDueSoonTotal: roundMoney(arDueSoonOpen.reduce((s, r) => s + r.remaining, 0)),
     arOverdueTotal: roundMoney(arOverdueOpen.reduce((s, r) => s + r.remaining, 0)),
     apOverdueTotal: roundMoney(apOverdue.reduce((s, p) => s + p.amount, 0)),
     apDueSoonTotal: roundMoney(apDueSoon.reduce((s, p) => s + p.amount, 0)),
     apOpenTotal: roundMoney(payables.reduce((s, p) => s + p.amount, 0)),
+    recurringDueTotal: roundMoney(recurringDue.reduce((s, r) => s + r.amount, 0)),
   }
 }
 
@@ -102,14 +122,16 @@ function buildArApText(snap: Awaited<ReturnType<typeof collectArApSnapshot>>) {
     `應付即將到期（${FINANCE_DUE_SOON_DAYS} 日內）：${snap.apDueSoon.length} 筆 · ${formatHkd(snap.apDueSoonTotal)}`,
     `應付逾期：${snap.apOverdue.length} 筆 · ${formatHkd(snap.apOverdueTotal)}`,
     `應付未付合計：${snap.payables.length} 筆 · ${formatHkd(snap.apOpenTotal)}`,
+    `重複收支待入帳：${snap.recurringDue.length} 筆 · ${formatHkd(snap.recurringDueTotal)}`,
     '',
   ]
 
   if (snap.arOverdueOpen.length) {
     lines.push('— 應收逾期 —')
     for (const r of snap.arOverdueOpen.slice(0, 8)) {
+      const rel = formatRelationInline({ project: r.project, entity: r.entity })
       lines.push(
-        `· ${r.project.code} ${r.label} · ${formatHkDate(r.dueDate)} · ${formatHkd(r.remaining)}`
+        `· ${rel ? `${rel} · ` : ''}${r.label} · ${formatHkDate(r.dueDate)} · ${formatHkd(r.remaining)}`
       )
     }
     if (snap.arOverdueOpen.length > 8) lines.push(`…另有 ${snap.arOverdueOpen.length - 8} 筆`)
@@ -119,8 +141,9 @@ function buildArApText(snap: Awaited<ReturnType<typeof collectArApSnapshot>>) {
   if (snap.arDueSoonOpen.length) {
     lines.push('— 應收即將到期 —')
     for (const r of snap.arDueSoonOpen.slice(0, 8)) {
+      const rel = formatRelationInline({ project: r.project, entity: r.entity })
       lines.push(
-        `· ${r.project.code} ${r.label} · ${formatHkDate(r.dueDate)} · ${formatHkd(r.remaining)}`
+        `· ${rel ? `${rel} · ` : ''}${r.label} · ${formatHkDate(r.dueDate)} · ${formatHkd(r.remaining)}`
       )
     }
     if (snap.arDueSoonOpen.length > 8) lines.push(`…另有 ${snap.arDueSoonOpen.length - 8} 筆`)
@@ -130,9 +153,9 @@ function buildArApText(snap: Awaited<ReturnType<typeof collectArApSnapshot>>) {
   if (snap.apOverdue.length) {
     lines.push('— 應付逾期 —')
     for (const p of snap.apOverdue.slice(0, 8)) {
-      const proj = p.project ? `${p.project.code} ` : ''
+      const rel = formatRelationInline({ project: p.project, entity: p.entity })
       lines.push(
-        `· ${proj}${p.category || '支出'} · ${formatHkDate(p.payableDueDate)} · ${formatHkd(p.amount)}`
+        `· ${rel ? `${rel} · ` : ''}${p.category || '支出'} · ${formatHkDate(p.payableDueDate)} · ${formatHkd(p.amount)}`
       )
     }
     if (snap.apOverdue.length > 8) lines.push(`…另有 ${snap.apOverdue.length - 8} 筆`)
@@ -142,9 +165,9 @@ function buildArApText(snap: Awaited<ReturnType<typeof collectArApSnapshot>>) {
   if (snap.apDueSoon.length) {
     lines.push('— 應付即將到期 —')
     for (const p of snap.apDueSoon.slice(0, 8)) {
-      const proj = p.project ? `${p.project.code} ` : ''
+      const rel = formatRelationInline({ project: p.project, entity: p.entity })
       lines.push(
-        `· ${proj}${p.category || '支出'} · ${formatHkDate(p.payableDueDate)} · ${formatHkd(p.amount)}`
+        `· ${rel ? `${rel} · ` : ''}${p.category || '支出'} · ${formatHkDate(p.payableDueDate)} · ${formatHkd(p.amount)}`
       )
     }
     if (snap.apDueSoon.length > 8) lines.push(`…另有 ${snap.apDueSoon.length - 8} 筆`)
@@ -156,7 +179,21 @@ function buildArApText(snap: Awaited<ReturnType<typeof collectArApSnapshot>>) {
     lines.push('')
   }
 
-  lines.push(`財務頁：${appPath('/finance')}`)
+  if (snap.recurringDue.length) {
+    lines.push('— 重複收支待入帳 —')
+    for (const r of snap.recurringDue.slice(0, 8)) {
+      const rel = formatRelationInline({ project: r.project, entity: r.entity })
+      lines.push(
+        `· ${rel ? `${rel} · ` : ''}${r.type === 'INCOME' ? '收入' : '支出'} ${r.content || r.category} · ${r.dueDateLabel} · ${formatHkd(r.amount)}`
+      )
+    }
+    if (snap.recurringDue.length > 8) {
+      lines.push(`…另有 ${snap.recurringDue.length - 8} 筆`)
+    }
+    lines.push('')
+  }
+
+  lines.push(`財務頁：${appPath('/finance?tab=recurring')}`)
   return truncateWhatsAppText(lines.filter(Boolean).join('\n'))
 }
 
@@ -166,7 +203,8 @@ function isEmpty(snap: Awaited<ReturnType<typeof collectArApSnapshot>>) {
     !snap.arOverdueOpen.length &&
     !snap.apOverdue.length &&
     !snap.apDueSoon.length &&
-    !snap.apNoDue.length
+    !snap.apNoDue.length &&
+    !snap.recurringDue.length
   )
 }
 

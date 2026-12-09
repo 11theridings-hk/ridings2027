@@ -15,6 +15,9 @@ const MENU_EXAMPLES: Partial<Record<WhatsAppIntent, string[]>> = {
   query_receivables: ['P6', 'P6 下月'],
   query_overdue: ['P7'],
   list_projects: ['P8'],
+  entity_finance_report: ['P9 ABC公司 十二月', '我想要ABC公司十二月份的財務報表'],
+  list_entity_contacts: ['P10 ABC公司', '查ABC公司聯絡人'],
+  global_search: ['P11 ABC', '搜尋 九龍'],
 }
 
 function actorCanUsePullSkill(actor: SessionUser, skill: WhatsAppSkill) {
