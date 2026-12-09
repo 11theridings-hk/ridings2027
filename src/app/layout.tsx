@@ -25,7 +25,11 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 }
 
-export default async function shellLayout({ children }: LayoutProps<'/'>) {
+export default async function AppLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
   let user = null
   try {
     user = await getSession()

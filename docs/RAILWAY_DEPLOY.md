@@ -93,15 +93,15 @@
 每次 `start:prod` 會自動：
 
 1. `prisma migrate deploy`
-2. `node scripts/ensure-admin.mjs`（建立／更新 `admin@example.com`）
+2. `node scripts/ensure-admin.mjs`（僅在不存在時建立 `admin@example.com`；不會每次覆寫密碼）
 3. `next start`
 
 登入：
 
 - 電郵：`admin@example.com`
-- 密碼：Variables 的 **`SEED_ADMIN_PASSWORD`**（未設則 `changeme123`）
+- 密碼：Variables 的 **`SEED_ADMIN_PASSWORD`**（僅**首次建立**時使用；未設則暫時 `changeme123`，登入後請立即改）
 
-改密碼：改 `SEED_ADMIN_PASSWORD` 後 Redeploy 即可。
+改密碼：在 App 設定內改，或設 `SEED_ADMIN_PASSWORD` + `RESET_ADMIN_PASSWORD=true` 後 Redeploy **一次**，再把 `RESET_ADMIN_PASSWORD` 拿掉。
 
 可选手動（Shell）：`npm run db:ensure-admin`  
 完整示範資料（可選）：`npm run db:seed`
