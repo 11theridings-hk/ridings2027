@@ -5,14 +5,14 @@ import { downloadQuotePdfFromElement } from '@/lib/quote-pdf-dom'
 
 type Props = {
   quoteNumber: string
-  shellId?: string
+  rootId?: string
   missingLabel?: string
 }
 
-/** Download PDF from a print-shell element — no browser URL footer. */
+/** Download PDF from a print-root element — no browser URL footer. */
 export default function QuoteDomPdfButton({
   quoteNumber,
-  shellId = 'quote-print-shell',
+  rootId = 'quote-print-root',
   missingLabel = '找不到文件內容',
 }: Props) {
   const [busy, setBusy] = useState(false)
@@ -22,7 +22,7 @@ export default function QuoteDomPdfButton({
     setBusy(true)
     setError('')
     try {
-      const el = document.getElementById(shellId)
+      const el = document.getElementById(rootId)
       if (!el) throw new Error(missingLabel)
       await downloadQuotePdfFromElement(el as HTMLElement, `${quoteNumber}.pdf`)
     } catch (err) {

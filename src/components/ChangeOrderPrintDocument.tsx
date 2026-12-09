@@ -9,7 +9,7 @@ import {
 /** Distinct from quote print — variation-order sheet, hex-only for html2canvas.
  * Always lock to A4 width so mobile portrait never collapses the header flex. */
 const PRINT_CSS = `
-#change-order-print-shell {
+#change-order-print-root {
   box-sizing: border-box;
   margin: 0 auto;
   width: 210mm;
@@ -24,23 +24,23 @@ const PRINT_CSS = `
   border: 1px solid #d4d4d8;
   overflow: hidden;
 }
-#change-order-print-shell *,
-#change-order-print-shell *::before,
-#change-order-print-shell *::after {
+#change-order-print-root *,
+#change-order-print-root *::before,
+#change-order-print-root *::after {
   box-sizing: border-box;
 }
-#change-order-print-shell .co-shell {
+#change-order-print-root .co-shell {
   display: grid;
   grid-template-columns: 10px 1fr;
   min-height: 240mm;
 }
-#change-order-print-shell .co-rail {
+#change-order-print-root .co-rail {
   background: #3f3f46;
 }
-#change-order-print-shell .co-body {
+#change-order-print-root .co-body {
   padding: 14mm 14mm 16mm 12mm;
 }
-#change-order-print-shell .co-top {
+#change-order-print-root .co-top {
   display: flex;
   justify-content: space-between;
   gap: 16px;
@@ -49,38 +49,38 @@ const PRINT_CSS = `
   border-bottom: 2px solid #18181b;
   flex-wrap: nowrap;
 }
-#change-order-print-shell .co-brand {
+#change-order-print-root .co-brand {
   display: flex;
   gap: 10px;
   align-items: flex-start;
   min-width: 0;
   flex: 1 1 auto;
 }
-#change-order-print-shell .co-logo {
+#change-order-print-root .co-logo {
   display: block;
   height: 44px;
   width: auto;
   max-width: 120px;
   object-fit: contain;
 }
-#change-order-print-shell .co-company {
+#change-order-print-root .co-company {
   font-size: 15px;
   font-weight: 700;
   color: #09090b;
 }
-#change-order-print-shell .co-company-meta {
+#change-order-print-root .co-company-meta {
   margin-top: 4px;
   font-size: 10px;
   color: #52525b;
   line-height: 1.5;
 }
-#change-order-print-shell .co-doc-mark {
+#change-order-print-root .co-doc-mark {
   text-align: right;
   flex: 0 0 auto;
   width: 150px;
   max-width: 38%;
 }
-#change-order-print-shell .co-doc-mark .co-kicker {
+#change-order-print-root .co-doc-mark .co-kicker {
   display: inline-block;
   padding: 3px 8px;
   border: 1px solid #18181b;
@@ -89,20 +89,20 @@ const PRINT_CSS = `
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-#change-order-print-shell .co-doc-mark h1 {
+#change-order-print-root .co-doc-mark h1 {
   margin: 8px 0 0;
   font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
-#change-order-print-shell .co-doc-mark .co-en {
+#change-order-print-root .co-doc-mark .co-en {
   margin-top: 2px;
   font-size: 11px;
   color: #71717a;
   letter-spacing: 0.04em;
 }
-#change-order-print-shell .co-status {
+#change-order-print-root .co-status {
   margin-top: 10px;
   display: inline-block;
   padding: 4px 10px;
@@ -111,23 +111,23 @@ const PRINT_CSS = `
   border: 1.5px dashed #a1a1aa;
   color: #3f3f46;
 }
-#change-order-print-shell .co-status.is-pending {
+#change-order-print-root .co-status.is-pending {
   border-color: #b45309;
   color: #92400e;
   background: #fffbeb;
 }
-#change-order-print-shell .co-status.is-confirmed {
+#change-order-print-root .co-status.is-confirmed {
   border-color: #047857;
   border-style: solid;
   color: #065f46;
   background: #ecfdf5;
 }
-#change-order-print-shell .co-status.is-void {
+#change-order-print-root .co-status.is-void {
   border-color: #a1a1aa;
   color: #71717a;
   text-decoration: line-through;
 }
-#change-order-print-shell .co-meta {
+#change-order-print-root .co-meta {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px 18px;
@@ -135,63 +135,63 @@ const PRINT_CSS = `
   padding: 10px 0 12px;
   border-bottom: 1px solid #e4e4e7;
 }
-#change-order-print-shell .co-meta dt {
+#change-order-print-root .co-meta dt {
   font-size: 10px;
   color: #71717a;
 }
-#change-order-print-shell .co-meta dd {
+#change-order-print-root .co-meta dd {
   margin: 2px 0 0;
   font-size: 12px;
   font-weight: 600;
   color: #18181b;
 }
-#change-order-print-shell .co-parties {
+#change-order-print-root .co-parties {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
   margin-top: 14px;
 }
-#change-order-print-shell .co-party-label {
+#change-order-print-root .co-party-label {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: #71717a;
   text-transform: uppercase;
 }
-#change-order-print-shell .co-party-value {
+#change-order-print-root .co-party-value {
   margin-top: 4px;
   font-size: 13px;
   font-weight: 600;
 }
-#change-order-print-shell .co-party-sub {
+#change-order-print-root .co-party-sub {
   margin-top: 2px;
   font-size: 11px;
   color: #52525b;
   line-height: 1.45;
 }
-#change-order-print-shell .co-title-block {
+#change-order-print-root .co-title-block {
   margin-top: 16px;
   padding: 10px 12px;
   background: #f4f4f5;
   border-left: 3px solid #18181b;
 }
-#change-order-print-shell .co-title-block .co-type {
+#change-order-print-root .co-title-block .co-type {
   font-size: 10px;
   font-weight: 700;
   color: #52525b;
 }
-#change-order-print-shell .co-title-block h2 {
+#change-order-print-root .co-title-block h2 {
   margin: 2px 0 0;
   font-size: 16px;
   font-weight: 700;
 }
-#change-order-print-shell .co-title-block p {
+#change-order-print-root .co-title-block p {
   margin: 6px 0 0;
   white-space: pre-wrap;
   font-size: 12px;
   color: #3f3f46;
 }
-#change-order-print-shell .co-notice {
+#change-order-print-root .co-notice {
   margin-top: 12px;
   padding: 8px 10px;
   border: 1px solid #fcd34d;
@@ -199,12 +199,12 @@ const PRINT_CSS = `
   font-size: 11px;
   color: #92400e;
 }
-#change-order-print-shell table {
+#change-order-print-root table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 16px;
 }
-#change-order-print-shell thead th {
+#change-order-print-root thead th {
   text-align: left;
   padding: 8px 6px;
   border-bottom: 2px solid #18181b;
@@ -212,18 +212,18 @@ const PRINT_CSS = `
   letter-spacing: 0.04em;
   color: #52525b;
 }
-#change-order-print-shell tbody td {
+#change-order-print-root tbody td {
   padding: 9px 6px;
   border-bottom: 1px solid #e4e4e7;
   vertical-align: top;
 }
-#change-order-print-shell td.amt {
+#change-order-print-root td.amt {
   text-align: right;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   white-space: nowrap;
 }
-#change-order-print-shell .co-total {
+#change-order-print-root .co-total {
   margin-top: 0;
   display: flex;
   justify-content: flex-end;
@@ -233,54 +233,54 @@ const PRINT_CSS = `
   border-bottom: 2px solid #18181b;
   font-size: 13px;
 }
-#change-order-print-shell .co-total strong {
+#change-order-print-root .co-total strong {
   font-size: 18px;
   font-variant-numeric: tabular-nums;
 }
-#change-order-print-shell .co-terms,
-#change-order-print-shell .co-remarks {
+#change-order-print-root .co-terms,
+#change-order-print-root .co-remarks {
   margin-top: 14px;
   padding-top: 10px;
   border-top: 1px solid #e4e4e7;
 }
-#change-order-print-shell .co-terms-title {
+#change-order-print-root .co-terms-title {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: #71717a;
   text-transform: uppercase;
 }
-#change-order-print-shell .co-terms-body {
+#change-order-print-root .co-terms-body {
   margin-top: 6px;
   white-space: pre-wrap;
   font-size: 11px;
   line-height: 1.55;
   color: #3f3f46;
 }
-#change-order-print-shell .co-sign {
+#change-order-print-root .co-sign {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 28px;
   margin-top: 28px;
   page-break-inside: avoid;
 }
-#change-order-print-shell .co-sign-box {
+#change-order-print-root .co-sign-box {
   min-height: 88px;
 }
-#change-order-print-shell .co-sign-box .lbl {
+#change-order-print-root .co-sign-box .lbl {
   font-size: 10px;
   font-weight: 700;
   color: #71717a;
   letter-spacing: 0.05em;
 }
-#change-order-print-shell .co-sign-line {
+#change-order-print-root .co-sign-line {
   margin-top: 48px;
   border-top: 1px solid #a1a1aa;
   padding-top: 6px;
   font-size: 11px;
   color: #52525b;
 }
-#change-order-print-shell .co-footer {
+#change-order-print-root .co-footer {
   margin-top: 22px;
   padding-top: 10px;
   border-top: 1px solid #e4e4e7;
@@ -289,16 +289,16 @@ const PRINT_CSS = `
   text-align: center;
 }
 @media print {
-  #change-order-print-shell {
+  #change-order-print-root {
     width: 100%;
     min-width: 0;
     max-width: none;
     border: none;
   }
-  #change-order-print-shell .co-status.is-pending,
-  #change-order-print-shell .co-notice,
-  #change-order-print-shell .co-rail,
-  #change-order-print-shell .co-title-block {
+  #change-order-print-root .co-status.is-pending,
+  #change-order-print-root .co-notice,
+  #change-order-print-root .co-rail,
+  #change-order-print-root .co-title-block {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -315,7 +315,7 @@ export default function ChangeOrderPrintDocument({ data }: { data: ChangeOrderDo
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: PRINT_CSS }} />
-      <article id="change-order-print-shell">
+      <article id="change-order-print-root">
         <div className="co-shell">
           <div className="co-rail" aria-hidden />
           <div className="co-body">

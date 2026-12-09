@@ -22,23 +22,23 @@ export default function CustomerArStatementDocument({
 }) {
   return (
     <div
-      id="customer-ar-statement-shell"
+      id="customer-ar-statement-root"
       className="mx-auto max-w-[800px] bg-white p-8 text-zinc-900 print:max-w-none print:p-0"
     >
       <style>{`
         @media print {
           .no-print { display: none !important; }
         }
-        #customer-ar-statement-shell table { width: 100%; border-collapse: collapse; font-size: 12px; }
-        #customer-ar-statement-shell th, #customer-ar-statement-shell td {
+        #customer-ar-statement-root table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        #customer-ar-statement-root th, #customer-ar-statement-root td {
           border-bottom: 1px solid #e4e4e7; padding: 6px 4px; text-align: left; vertical-align: top;
         }
-        #customer-ar-statement-shell th.right, #customer-ar-statement-shell td.right { text-align: right; }
-        #customer-ar-statement-shell h1 { font-size: 20px; font-weight: 700; margin: 0; }
-        #customer-ar-statement-shell h2 { font-size: 13px; font-weight: 700; margin: 20px 0 8px; }
-        #customer-ar-statement-shell .muted { color: #71717a; font-size: 12px; }
-        #customer-ar-statement-shell .sum { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
-        #customer-ar-statement-shell .sum strong { font-weight: 700; }
+        #customer-ar-statement-root th.right, #customer-ar-statement-root td.right { text-align: right; }
+        #customer-ar-statement-root h1 { font-size: 20px; font-weight: 700; margin: 0; }
+        #customer-ar-statement-root h2 { font-size: 13px; font-weight: 700; margin: 20px 0 8px; }
+        #customer-ar-statement-root .muted { color: #71717a; font-size: 12px; }
+        #customer-ar-statement-root .sum { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+        #customer-ar-statement-root .sum strong { font-weight: 700; }
       `}</style>
 
       <div className="flex flex-wrap items-start justify-between gap-4">

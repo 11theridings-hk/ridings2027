@@ -1,7 +1,7 @@
 import type { PaymentNoticeDocument } from '@/lib/payment-notice'
 
 const CSS = `
-#payment-notice-print-shell {
+#payment-notice-print-root {
   box-sizing: border-box;
   margin: 0 auto;
   width: 210mm;
@@ -15,8 +15,8 @@ const CSS = `
   line-height: 1.45;
   border: 1px solid #d4d4d8;
 }
-#payment-notice-print-shell * { box-sizing: border-box; }
-#payment-notice-print-shell .pn-top {
+#payment-notice-print-root * { box-sizing: border-box; }
+#payment-notice-print-root .pn-top {
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -24,61 +24,61 @@ const CSS = `
   border-bottom: 2px solid #18181b;
   padding-bottom: 10px;
 }
-#payment-notice-print-shell .pn-brand { display: flex; gap: 10px; min-width: 0; flex: 1; }
-#payment-notice-print-shell .pn-logo {
+#payment-notice-print-root .pn-brand { display: flex; gap: 10px; min-width: 0; flex: 1; }
+#payment-notice-print-root .pn-logo {
   height: 42px; width: auto; max-width: 110px; object-fit: contain;
 }
-#payment-notice-print-shell .pn-company { font-size: 15px; font-weight: 800; }
-#payment-notice-print-shell .pn-meta { margin-top: 3px; font-size: 10px; color: #52525b; line-height: 1.45; }
-#payment-notice-print-shell .pn-mark { text-align: right; width: 160px; flex-shrink: 0; }
-#payment-notice-print-shell .pn-mark .t {
+#payment-notice-print-root .pn-company { font-size: 15px; font-weight: 800; }
+#payment-notice-print-root .pn-meta { margin-top: 3px; font-size: 10px; color: #52525b; line-height: 1.45; }
+#payment-notice-print-root .pn-mark { text-align: right; width: 160px; flex-shrink: 0; }
+#payment-notice-print-root .pn-mark .t {
   font-size: 14px; font-weight: 800; letter-spacing: 0.02em;
 }
-#payment-notice-print-shell .pn-mark .s { margin-top: 4px; font-size: 10px; color: #52525b; }
-#payment-notice-print-shell h2 {
+#payment-notice-print-root .pn-mark .s { margin-top: 4px; font-size: 10px; color: #52525b; }
+#payment-notice-print-root h2 {
   margin: 14px 0 6px;
   font-size: 12px;
   font-weight: 800;
   border-bottom: 1px solid #e4e4e7;
   padding-bottom: 4px;
 }
-#payment-notice-print-shell table {
+#payment-notice-print-root table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 4px;
 }
-#payment-notice-print-shell th, #payment-notice-print-shell td {
+#payment-notice-print-root th, #payment-notice-print-root td {
   border-bottom: 1px solid #e4e4e7;
   padding: 6px 4px;
   text-align: left;
   vertical-align: top;
   font-size: 11px;
 }
-#payment-notice-print-shell th {
+#payment-notice-print-root th {
   font-size: 10px;
   color: #71717a;
   border-bottom: 2px solid #18181b;
 }
-#payment-notice-print-shell .right { text-align: right; }
-#payment-notice-print-shell .sum {
+#payment-notice-print-root .right { text-align: right; }
+#payment-notice-print-root .sum {
   margin-top: 6px;
   text-align: right;
   font-weight: 800;
 }
-#payment-notice-print-shell .box {
+#payment-notice-print-root .box {
   margin-top: 10px;
   border: 1px solid #e4e4e7;
   border-radius: 4px;
   padding: 8px 10px;
   background: #fafafa;
 }
-#payment-notice-print-shell .terms {
+#payment-notice-print-root .terms {
   margin-top: 12px;
   white-space: pre-wrap;
   font-size: 10.5px;
   line-height: 1.5;
 }
-#payment-notice-print-shell .footer {
+#payment-notice-print-root .footer {
   margin-top: 16px;
   padding-top: 8px;
   border-top: 1px solid #e4e4e7;
@@ -86,7 +86,7 @@ const CSS = `
   color: #71717a;
 }
 @media print {
-  #payment-notice-print-shell { width: 100%; min-width: 0; max-width: none; border: none; }
+  #payment-notice-print-root { width: 100%; min-width: 0; max-width: none; border: none; }
 }
 `
 
@@ -102,7 +102,7 @@ export default function PaymentNoticePrintDocument({
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      <article id="payment-notice-print-shell">
+      <article id="payment-notice-print-root">
         <div className="pn-top">
           <div className="pn-brand">
             {data.company?.logoDataUrl ? (

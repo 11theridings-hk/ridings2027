@@ -38,7 +38,7 @@ type KeepZone = { top: number; bottom: number }
 
 /** Measure [data-pdf-keep] blocks in canvas pixel space (after html2canvas scale). */
 function measureKeepZones(el: HTMLElement, canvasWidth: number, scale: number): KeepZone[] {
-  const shellRect = el.getBoundingClientRect()
+  const rootRect = el.getBoundingClientRect()
   const nodes = el.querySelectorAll<HTMLElement>('[data-pdf-keep]')
   const zones: KeepZone[] = []
   // html2canvas width may differ slightly from layout width
@@ -46,10 +46,10 @@ function measureKeepZones(el: HTMLElement, canvasWidth: number, scale: number): 
 
   for (const node of Array.from(nodes)) {
     const r = node.getBoundingClientRect()
-    const top = Math.max(0, Math.floor((r.top - shellRect.top) * layoutToCanvas))
+    const top = Math.max(0, Math.floor((r.top - rootRect.top) * layoutToCanvas))
     const bottom = Math.max(
       top + 1,
-      Math.ceil((r.bottom - shellRect.top) * layoutToCanvas)
+      Math.ceil((r.bottom - rootRect.top) * layoutToCanvas)
     )
     // Ignore tiny nodes
     if (bottom - top < 8) continue

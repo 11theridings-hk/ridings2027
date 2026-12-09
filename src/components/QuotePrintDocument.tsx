@@ -10,7 +10,7 @@ import {
 
 /** Self-contained print styles — hex only (html2canvas cannot parse lab()/oklch). */
 const PRINT_CSS = `
-#quote-print-shell {
+#quote-print-root {
   box-sizing: border-box;
   position: relative;
   margin: 0 auto;
@@ -25,12 +25,12 @@ const PRINT_CSS = `
   line-height: 1.45;
   overflow: visible;
 }
-#quote-print-shell *,
-#quote-print-shell *::before,
-#quote-print-shell *::after {
+#quote-print-root *,
+#quote-print-root *::before,
+#quote-print-root *::after {
   box-sizing: border-box;
 }
-#quote-print-shell .qp-watermark {
+#quote-print-root .qp-watermark {
   position: absolute;
   left: 50%;
   top: 42%;
@@ -40,16 +40,16 @@ const PRINT_CSS = `
   pointer-events: none;
   z-index: 0;
 }
-#quote-print-shell .qp-head,
-#quote-print-shell .qp-meta,
-#quote-print-shell .qp-parties,
-#quote-print-shell .qp-table-wrap,
-#quote-print-shell .qp-block,
-#quote-print-shell .qp-footer {
+#quote-print-root .qp-head,
+#quote-print-root .qp-meta,
+#quote-print-root .qp-parties,
+#quote-print-root .qp-table-wrap,
+#quote-print-root .qp-block,
+#quote-print-root .qp-footer {
   position: relative;
   z-index: 1;
 }
-#quote-print-shell .qp-head {
+#quote-print-root .qp-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -59,52 +59,52 @@ const PRINT_CSS = `
   break-inside: avoid;
   page-break-inside: avoid;
 }
-#quote-print-shell .qp-brand {
+#quote-print-root .qp-brand {
   display: flex;
   align-items: flex-start;
   gap: 12px;
   min-width: 0;
 }
-#quote-print-shell .qp-logo {
+#quote-print-root .qp-logo {
   display: block;
   height: 56px;
   width: auto;
   max-width: 160px;
   object-fit: contain;
 }
-#quote-print-shell .qp-company-name {
+#quote-print-root .qp-company-name {
   font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: #09090b;
 }
-#quote-print-shell .qp-tagline {
+#quote-print-root .qp-tagline {
   margin-top: 2px;
   font-size: 11px;
   color: #71717a;
 }
-#quote-print-shell .qp-company-meta {
+#quote-print-root .qp-company-meta {
   margin-top: 6px;
   font-size: 10px;
   line-height: 1.5;
   color: #52525b;
 }
-#quote-print-shell .qp-doc-title {
+#quote-print-root .qp-doc-title {
   text-align: right;
   flex-shrink: 0;
 }
-#quote-print-shell .qp-doc-title strong {
+#quote-print-root .qp-doc-title strong {
   display: block;
   font-size: 20px;
   font-weight: 700;
 }
-#quote-print-shell .qp-doc-title span {
+#quote-print-root .qp-doc-title span {
   display: block;
   margin-top: 2px;
   font-size: 11px;
   color: #71717a;
 }
-#quote-print-shell .qp-meta {
+#quote-print-root .qp-meta {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
@@ -113,19 +113,19 @@ const PRINT_CSS = `
   break-inside: avoid;
   page-break-inside: avoid;
 }
-#quote-print-shell .qp-label {
+#quote-print-root .qp-label {
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.03em;
   color: #71717a;
 }
-#quote-print-shell .qp-value {
+#quote-print-root .qp-value {
   margin-top: 2px;
   font-weight: 600;
   color: #18181b;
   word-break: break-word;
 }
-#quote-print-shell .qp-parties {
+#quote-print-root .qp-parties {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
@@ -133,18 +133,18 @@ const PRINT_CSS = `
   break-inside: avoid;
   page-break-inside: avoid;
 }
-#quote-print-shell .qp-field {
+#quote-print-root .qp-field {
   margin-top: 8px;
 }
-#quote-print-shell .qp-field:first-of-type {
+#quote-print-root .qp-field:first-of-type {
   margin-top: 6px;
 }
-#quote-print-shell .qp-field-label {
+#quote-print-root .qp-field-label {
   font-size: 9px;
   font-weight: 700;
   color: #a1a1aa;
 }
-#quote-print-shell .qp-field-value {
+#quote-print-root .qp-field-value {
   margin-top: 1px;
   font-size: 12px;
   line-height: 1.45;
@@ -152,19 +152,19 @@ const PRINT_CSS = `
   white-space: pre-wrap;
   word-break: break-word;
 }
-#quote-print-shell .qp-table-wrap {
+#quote-print-root .qp-table-wrap {
   margin-top: 16px;
   border: 1px solid #e4e4e7;
   overflow: visible;
   break-inside: avoid;
   page-break-inside: avoid;
 }
-#quote-print-shell table {
+#quote-print-root table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
 }
-#quote-print-shell .qp-lines thead th {
+#quote-print-root .qp-lines thead th {
   background: #18181b;
   color: #ffffff;
   font-size: 9px;
@@ -172,18 +172,18 @@ const PRINT_CSS = `
   letter-spacing: 0.02em;
   padding: 8px 8px;
 }
-#quote-print-shell .qp-lines tbody td {
+#quote-print-root .qp-lines tbody td {
   padding: 8px;
   border-top: 1px solid #f4f4f5;
   font-size: 12px;
   vertical-align: top;
   word-break: break-word;
 }
-#quote-print-shell .qp-lines tbody tr {
+#quote-print-root .qp-lines tbody tr {
   break-inside: avoid;
   page-break-inside: avoid;
 }
-#quote-print-shell .qp-total {
+#quote-print-root .qp-total {
   border-top: 1px solid #e4e4e7;
   background: #fafafa;
   padding: 9px 10px;
@@ -191,14 +191,14 @@ const PRINT_CSS = `
   font-size: 12px;
   font-weight: 700;
 }
-#quote-print-shell .qp-block {
+#quote-print-root .qp-block {
   margin-top: 14px;
 }
-#quote-print-shell .qp-keep {
+#quote-print-root .qp-keep {
   break-inside: avoid;
   page-break-inside: avoid;
 }
-#quote-print-shell .qp-notes-box {
+#quote-print-root .qp-notes-box {
   margin-top: 6px;
   padding: 10px 12px;
   background: #f4f4f5;
@@ -210,33 +210,33 @@ const PRINT_CSS = `
   white-space: pre-wrap;
   word-break: break-word;
 }
-#quote-print-shell .qp-notes-box.qp-notes-long {
+#quote-print-root .qp-notes-box.qp-notes-long {
   font-size: 11px;
   line-height: 1.5;
 }
-#quote-print-shell .qp-pay table th,
-#quote-print-shell .qp-pay table td {
+#quote-print-root .qp-pay table th,
+#quote-print-root .qp-pay table td {
   padding: 6px 0;
   border-bottom: 1px solid #f4f4f5;
   font-size: 12px;
 }
-#quote-print-shell .qp-pay table th {
+#quote-print-root .qp-pay table th {
   font-size: 9px;
   font-weight: 600;
   color: #71717a;
   border-bottom: 1px solid #e4e4e7;
 }
-#quote-print-shell .qp-pay tbody tr {
+#quote-print-root .qp-pay tbody tr {
   break-inside: avoid;
   page-break-inside: avoid;
 }
-#quote-print-shell .qp-terms-title {
+#quote-print-root .qp-terms-title {
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.03em;
   color: #71717a;
 }
-#quote-print-shell .qp-term-item {
+#quote-print-root .qp-term-item {
   margin-top: 7px;
   font-size: 10px;
   line-height: 1.5;
@@ -248,7 +248,7 @@ const PRINT_CSS = `
   break-inside: avoid;
   page-break-inside: avoid;
 }
-#quote-print-shell .qp-footer {
+#quote-print-root .qp-footer {
   margin-top: 22px;
   padding-top: 10px;
   border-top: 1px solid #e4e4e7;
@@ -259,14 +259,14 @@ const PRINT_CSS = `
   page-break-inside: avoid;
 }
 @media print {
-  #quote-print-shell {
+  #quote-print-root {
     width: 100%;
     min-width: 0;
     max-width: none;
     padding: 0;
     box-shadow: none;
   }
-  #quote-print-shell .qp-watermark {
+  #quote-print-root .qp-watermark {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -296,7 +296,7 @@ export default function QuotePrintDocument({ data }: { data: QuoteDocumentData }
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: PRINT_CSS }} />
-      <article id="quote-print-shell">
+      <article id="quote-print-root">
         {company?.watermarkDataUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img className="qp-watermark" src={company.watermarkDataUrl} alt="" />

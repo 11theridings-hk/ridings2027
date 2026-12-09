@@ -72,7 +72,7 @@ export default function CustomerReconciliationLive({
         <div className="flex flex-wrap gap-2">
           <QuoteDomPdfButton
             quoteNumber={fileName}
-            shellId="customer-reconciliation-shell"
+            rootId="customer-reconciliation-root"
             missingLabel="找不到對帳清單內容"
           />
           <PrintButton />

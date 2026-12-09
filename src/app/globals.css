@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-:shell {
+:root {
   --background: #f4f4f5;
   --foreground: #18181b;
   --surface: #ffffff;

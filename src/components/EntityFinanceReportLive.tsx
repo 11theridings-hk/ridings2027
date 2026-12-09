@@ -17,7 +17,7 @@ export default function EntityFinanceReportLive({
       <div className="no-print flex flex-wrap gap-2">
         <QuoteDomPdfButton
           quoteNumber={fileName}
-          shellId="entity-finance-report-shell"
+          rootId="entity-finance-report-root"
           missingLabel="找不到實體財務報表內容"
         />
         <PrintButton />

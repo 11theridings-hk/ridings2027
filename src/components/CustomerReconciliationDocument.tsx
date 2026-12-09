@@ -17,20 +17,20 @@ export default function CustomerReconciliationDocument({
 }) {
   return (
     <div
-      id="customer-reconciliation-shell"
+      id="customer-reconciliation-root"
       className="mx-auto max-w-[800px] bg-white p-8 text-zinc-900 print:max-w-none print:p-0"
     >
       <style>{`
         @media print { .no-print { display: none !important; } }
-        #customer-reconciliation-shell table { width: 100%; border-collapse: collapse; font-size: 11px; }
-        #customer-reconciliation-shell th, #customer-reconciliation-shell td {
+        #customer-reconciliation-root table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        #customer-reconciliation-root th, #customer-reconciliation-root td {
           border-bottom: 1px solid #e4e4e7; padding: 5px 4px; text-align: left; vertical-align: top;
         }
-        #customer-reconciliation-shell th.right, #customer-reconciliation-shell td.right { text-align: right; }
-        #customer-reconciliation-shell h1 { font-size: 18px; font-weight: 700; margin: 0; }
-        #customer-reconciliation-shell h2 { font-size: 12px; font-weight: 700; margin: 18px 0 8px; }
-        #customer-reconciliation-shell .muted { color: #71717a; font-size: 11px; }
-        #customer-reconciliation-shell .sum {
+        #customer-reconciliation-root th.right, #customer-reconciliation-root td.right { text-align: right; }
+        #customer-reconciliation-root h1 { font-size: 18px; font-weight: 700; margin: 0; }
+        #customer-reconciliation-root h2 { font-size: 12px; font-weight: 700; margin: 18px 0 8px; }
+        #customer-reconciliation-root .muted { color: #71717a; font-size: 11px; }
+        #customer-reconciliation-root .sum {
           display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0;
         }
       `}</style>

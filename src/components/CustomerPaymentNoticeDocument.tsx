@@ -1,7 +1,7 @@
 import type { CustomerPaymentNoticeDocument } from '@/lib/customer-payment-notice'
 
 const CSS = `
-#customer-payment-notice-shell {
+#customer-payment-notice-root {
   width: 794px;
   max-width: 100%;
   margin: 0 auto;
@@ -12,43 +12,43 @@ const CSS = `
   font-size: 12px;
   line-height: 1.45;
 }
-#customer-payment-notice-shell * { box-sizing: border-box; }
-#customer-payment-notice-shell .pn-top {
+#customer-payment-notice-root * { box-sizing: border-box; }
+#customer-payment-notice-root .pn-top {
   display: flex; justify-content: space-between; gap: 16px; align-items: flex-start;
 }
-#customer-payment-notice-shell .pn-brand { display: flex; gap: 10px; min-width: 0; flex: 1; }
-#customer-payment-notice-shell .pn-logo { width: 52px; height: 52px; object-fit: contain; }
-#customer-payment-notice-shell .pn-company { font-size: 15px; font-weight: 800; }
-#customer-payment-notice-shell .pn-meta { margin-top: 3px; font-size: 10px; color: #52525b; line-height: 1.45; }
-#customer-payment-notice-shell .pn-mark { text-align: right; width: 180px; flex-shrink: 0; }
-#customer-payment-notice-shell .pn-mark .t { font-size: 16px; font-weight: 800; }
-#customer-payment-notice-shell .pn-mark .s { margin-top: 4px; font-size: 10px; color: #52525b; }
-#customer-payment-notice-shell h2 {
+#customer-payment-notice-root .pn-brand { display: flex; gap: 10px; min-width: 0; flex: 1; }
+#customer-payment-notice-root .pn-logo { width: 52px; height: 52px; object-fit: contain; }
+#customer-payment-notice-root .pn-company { font-size: 15px; font-weight: 800; }
+#customer-payment-notice-root .pn-meta { margin-top: 3px; font-size: 10px; color: #52525b; line-height: 1.45; }
+#customer-payment-notice-root .pn-mark { text-align: right; width: 180px; flex-shrink: 0; }
+#customer-payment-notice-root .pn-mark .t { font-size: 16px; font-weight: 800; }
+#customer-payment-notice-root .pn-mark .s { margin-top: 4px; font-size: 10px; color: #52525b; }
+#customer-payment-notice-root h2 {
   margin: 18px 0 8px; font-size: 12px; font-weight: 800;
   border-bottom: 1px solid #e4e4e7; padding-bottom: 4px;
 }
-#customer-payment-notice-shell table { width: 100%; border-collapse: collapse; }
-#customer-payment-notice-shell th, #customer-payment-notice-shell td {
+#customer-payment-notice-root table { width: 100%; border-collapse: collapse; }
+#customer-payment-notice-root th, #customer-payment-notice-root td {
   border-bottom: 1px solid #e4e4e7; padding: 6px 4px; text-align: left; vertical-align: top;
 }
-#customer-payment-notice-shell th { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: #71717a; }
-#customer-payment-notice-shell .right { text-align: right; }
-#customer-payment-notice-shell .sum {
+#customer-payment-notice-root th { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: #71717a; }
+#customer-payment-notice-root .right { text-align: right; }
+#customer-payment-notice-root .sum {
   margin-top: 6px; text-align: right; font-weight: 700; font-size: 12px;
 }
-#customer-payment-notice-shell .box {
+#customer-payment-notice-root .box {
   margin-top: 12px; padding: 10px 12px; border: 1px solid #e4e4e7; border-radius: 8px;
   background: #fafafa;
 }
-#customer-payment-notice-shell .terms {
+#customer-payment-notice-root .terms {
   margin-top: 14px; white-space: pre-wrap; font-size: 11px; color: #3f3f46; line-height: 1.5;
 }
-#customer-payment-notice-shell .footer {
+#customer-payment-notice-root .footer {
   margin-top: 20px; padding-top: 10px; border-top: 1px solid #e4e4e7;
   font-size: 10px; color: #71717a;
 }
 @media print {
-  #customer-payment-notice-shell { width: 100%; min-width: 0; max-width: none; border: none; padding: 0; }
+  #customer-payment-notice-root { width: 100%; min-width: 0; max-width: none; border: none; padding: 0; }
 }
 `
 
@@ -66,7 +66,7 @@ export default function CustomerPaymentNoticeDocument({
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      <article id="customer-payment-notice-shell">
+      <article id="customer-payment-notice-root">
         <div className="pn-top">
           <div className="pn-brand">
             {data.company?.logoDataUrl ? (

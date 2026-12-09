@@ -66,7 +66,7 @@ export default function CustomerPaymentNoticeLive({ initial }: { initial: Initia
       <div className="no-print flex flex-wrap gap-2">
         <QuoteDomPdfButton
           quoteNumber={initial.fileName}
-          shellId="customer-payment-notice-shell"
+          rootId="customer-payment-notice-root"
           missingLabel="找不到付款通知內容"
         />
         <PrintButton />

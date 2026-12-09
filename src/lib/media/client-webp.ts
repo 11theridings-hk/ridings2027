@@ -126,11 +126,6 @@ async function imageToPrepared(
   }
 }
 
-function pdfWorkerSrc(version: string) {
-  // CDN instead of vendoring the worker file (secret-scan false positives in minified bundle).
-  return `https://cdn.jsdelivr.net/npm/pdfjs-dist@${version}/build/pdf.worker.min.mjs`
-}
-
 async function pdfToPrepared(
   file: File,
   onProgress?: (msg: string) => void,
@@ -140,7 +135,7 @@ async function pdfToPrepared(
   const jpegQuality = opts?.jpegQuality ?? DEFAULT_JPEG_QUALITY
   onProgress?.('載入 PDF 引擎…')
   const pdfjs = await import('pdfjs-dist/build/pdf.mjs')
-  pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerSrc(pdfjs.version)
+  pdfjs.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`
 
   onProgress?.('解析 PDF…')
   const data = new Uint8Array(await file.arrayBuffer())

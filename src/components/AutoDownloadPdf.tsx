@@ -10,18 +10,18 @@ import { downloadQuotePdfFromElement } from '@/lib/quote-pdf-dom'
 export default function AutoDownloadPdf({
   enabled,
   quoteNumber,
-  shellId = 'quote-print-shell',
+  rootId = 'quote-print-root',
 }: {
   enabled: boolean
   quoteNumber: string
-  shellId?: string
+  rootId?: string
 }) {
   const ran = useRef(false)
 
   useEffect(() => {
     if (!enabled || ran.current) return
 
-    const storageKey = `pdf-autodl:${shellId}:${quoteNumber}:${window.location.pathname}`
+    const storageKey = `pdf-autodl:${rootId}:${quoteNumber}:${window.location.pathname}`
     try {
       if (sessionStorage.getItem(storageKey) === '1') {
         stripAutodownloadParam()
@@ -36,14 +36,14 @@ export default function AutoDownloadPdf({
     stripAutodownloadParam()
 
     const timer = window.setTimeout(() => {
-      const node = document.getElementById(shellId)
+      const node = document.getElementById(rootId)
       if (!node) return
       void downloadQuotePdfFromElement(node as HTMLElement, `${quoteNumber}.pdf`).catch(
         () => undefined
       )
     }, 500)
     return () => window.clearTimeout(timer)
-  }, [enabled, quoteNumber, shellId])
+  }, [enabled, quoteNumber, rootId])
 
   return null
 }

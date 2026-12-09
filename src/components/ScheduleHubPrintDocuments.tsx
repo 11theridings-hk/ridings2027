@@ -3,7 +3,7 @@ import type { ScheduleHubItem } from '@/lib/schedule-hub'
 import { calendarCellsForMonth, groupScheduleByHkDay, hkParts } from '@/lib/schedule-hub'
 
 const BASE = `
-.sched-print-shell {
+.sched-print-root {
   box-sizing: border-box;
   margin: 0 auto;
   width: 210mm;
@@ -16,39 +16,39 @@ const BASE = `
   font-size: 11px;
   line-height: 1.4;
 }
-.sched-print-shell * { box-sizing: border-box; }
-.sched-print-shell h1 { margin: 0; font-size: 18px; font-weight: 800; }
-.sched-print-shell .sub { margin-top: 4px; color: #52525b; font-size: 11px; }
-.sched-print-shell table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-.sched-print-shell th, .sched-print-shell td {
+.sched-print-root * { box-sizing: border-box; }
+.sched-print-root h1 { margin: 0; font-size: 18px; font-weight: 800; }
+.sched-print-root .sub { margin-top: 4px; color: #52525b; font-size: 11px; }
+.sched-print-root table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.sched-print-root th, .sched-print-root td {
   border-bottom: 1px solid #e4e4e7;
   padding: 6px 4px;
   text-align: left;
   vertical-align: top;
 }
-.sched-print-shell th { font-size: 10px; color: #71717a; border-bottom: 2px solid #18181b; }
-.sched-print-shell .cal {
+.sched-print-root th { font-size: 10px; color: #71717a; border-bottom: 2px solid #18181b; }
+.sched-print-root .cal {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 3px;
   margin-top: 10px;
 }
-.sched-print-shell .cal-h {
+.sched-print-root .cal-h {
   text-align: center;
   font-size: 9px;
   font-weight: 700;
   color: #71717a;
   padding: 2px 0;
 }
-.sched-print-shell .cell {
+.sched-print-root .cell {
   min-height: 28mm;
   border: 1px solid #e4e4e7;
   padding: 3px;
   border-radius: 2px;
 }
-.sched-print-shell .cell.empty { background: #fafafa; border-color: transparent; }
-.sched-print-shell .d { font-size: 10px; font-weight: 700; }
-.sched-print-shell .chip {
+.sched-print-root .cell.empty { background: #fafafa; border-color: transparent; }
+.sched-print-root .d { font-size: 10px; font-weight: 700; }
+.sched-print-root .chip {
   margin-top: 2px;
   font-size: 8px;
   line-height: 1.2;
@@ -59,7 +59,7 @@ const BASE = `
   overflow: hidden;
 }
 @media print {
-  .sched-print-shell { width: 100%; min-width: 0; max-width: none; }
+  .sched-print-root { width: 100%; min-width: 0; max-width: none; }
 }
 `
 
@@ -73,7 +73,7 @@ export function ScheduleListPrintDocument({
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: BASE }} />
-      <article id="schedule-list-print-shell" className="sched-print-shell">
+      <article id="schedule-list-print-root" className="sched-print-root">
         <h1>工作排程列表</h1>
         <div className="sub">deco sys · {label} · 共 {items.length} 項 · 香港時間</div>
         <table>
@@ -134,7 +134,7 @@ export function ScheduleCalendarPrintDocument({
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: BASE }} />
-      <article id="schedule-calendar-print-shell" className="sched-print-shell">
+      <article id="schedule-calendar-print-root" className="sched-print-root">
         <h1>工作排程月曆</h1>
         <div className="sub">
           deco sys · {label} · {year}/{String(month).padStart(2, '0')} · TimeTree 式總覽 · 香港時間

@@ -211,7 +211,7 @@ B. 其他 Ledger（每筆都有 category）：
 
 ### PDF 慣例
 
-- 報價：`#quote-print-` + `shell`；後加單：`#change-order-print-` + `shell`  <!-- pragma: allowlist secret -->
+- 報價：`#quote-print-root`；後加單：`#change-order-print-root`
 - 預覽固定 `210mm`；手機可橫向滑動
 - 「下載 PDF」走 html2canvas＋jsPDF，**不**依賴瀏覽器頁首頁尾（避免洩漏 URL）
 

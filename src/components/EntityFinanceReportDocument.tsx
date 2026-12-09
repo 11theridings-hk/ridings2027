@@ -15,37 +15,37 @@ export default function EntityFinanceReportDocument({
   return (
     <>
       <style>{`
-#entity-finance-report-shell {
+#entity-finance-report-root {
   width: 210mm; max-width: 100%; margin: 0 auto; padding: 16px 18px;
   border: 1px solid #e4e4e7; background: #fff; color: #18181b;
   font-size: 12px; line-height: 1.45;
 }
-#entity-finance-report-shell * { box-sizing: border-box; }
-#entity-finance-report-shell h1 { margin: 0; font-size: 18px; font-weight: 800; }
-#entity-finance-report-shell .meta { margin-top: 6px; font-size: 11px; color: #52525b; }
-#entity-finance-report-shell .cards {
+#entity-finance-report-root * { box-sizing: border-box; }
+#entity-finance-report-root h1 { margin: 0; font-size: 18px; font-weight: 800; }
+#entity-finance-report-root .meta { margin-top: 6px; font-size: 11px; color: #52525b; }
+#entity-finance-report-root .cards {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0;
 }
-#entity-finance-report-shell .card {
+#entity-finance-report-root .card {
   border: 1px solid #e4e4e7; border-radius: 8px; padding: 8px 10px;
 }
-#entity-finance-report-shell .card .l { font-size: 10px; color: #71717a; }
-#entity-finance-report-shell .card .v { margin-top: 4px; font-size: 14px; font-weight: 800; }
-#entity-finance-report-shell h2 {
+#entity-finance-report-root .card .l { font-size: 10px; color: #71717a; }
+#entity-finance-report-root .card .v { margin-top: 4px; font-size: 14px; font-weight: 800; }
+#entity-finance-report-root h2 {
   margin: 16px 0 8px; font-size: 13px; font-weight: 800;
   border-bottom: 1px solid #e4e4e7; padding-bottom: 4px;
 }
-#entity-finance-report-shell table { width: 100%; border-collapse: collapse; }
-#entity-finance-report-shell th, #entity-finance-report-shell td {
+#entity-finance-report-root table { width: 100%; border-collapse: collapse; }
+#entity-finance-report-root th, #entity-finance-report-root td {
   border-bottom: 1px solid #e4e4e7; padding: 6px 4px; text-align: left; vertical-align: top;
 }
-#entity-finance-report-shell th { font-size: 10px; color: #71717a; font-weight: 700; }
-#entity-finance-report-shell .right { text-align: right; }
+#entity-finance-report-root th { font-size: 10px; color: #71717a; font-weight: 700; }
+#entity-finance-report-root .right { text-align: right; }
 @media print {
-  #entity-finance-report-shell { width: 100%; border: none; padding: 0; }
+  #entity-finance-report-root { width: 100%; border: none; padding: 0; }
 }
       `}</style>
-      <article id="entity-finance-report-shell">
+      <article id="entity-finance-report-root">
         <h1>實體財務報表</h1>
         <div className="meta">
           {data.companyName}

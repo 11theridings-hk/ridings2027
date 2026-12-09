@@ -2,7 +2,7 @@ import type { ProjectFinanceReport } from '@/lib/project-finance-report'
 import { formatHkd } from '@/lib/money'
 
 const css = `
-#project-finance-report-shell {
+#project-finance-report-root {
   width: 720px;
   max-width: 100%;
   margin: 0 auto;
@@ -14,61 +14,61 @@ const css = `
   line-height: 1.45;
   border: 1px solid #e4e4e7;
 }
-#project-finance-report-shell * { box-sizing: border-box; }
-#project-finance-report-shell .top { display: flex; justify-content: space-between; gap: 12px; }
-#project-finance-report-shell .company { font-size: 15px; font-weight: 800; }
-#project-finance-report-shell .meta { margin-top: 4px; font-size: 10px; color: #52525b; }
-#project-finance-report-shell .mark { text-align: right; }
-#project-finance-report-shell .mark .t { font-size: 16px; font-weight: 800; }
-#project-finance-report-shell h2 {
+#project-finance-report-root * { box-sizing: border-box; }
+#project-finance-report-root .top { display: flex; justify-content: space-between; gap: 12px; }
+#project-finance-report-root .company { font-size: 15px; font-weight: 800; }
+#project-finance-report-root .meta { margin-top: 4px; font-size: 10px; color: #52525b; }
+#project-finance-report-root .mark { text-align: right; }
+#project-finance-report-root .mark .t { font-size: 16px; font-weight: 800; }
+#project-finance-report-root h2 {
   margin: 18px 0 8px;
   font-size: 12px;
   font-weight: 800;
   border-bottom: 1px solid #e4e4e7;
   padding-bottom: 4px;
 }
-#project-finance-report-shell table {
+#project-finance-report-root table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 4px;
 }
-#project-finance-report-shell th, #project-finance-report-shell td {
+#project-finance-report-root th, #project-finance-report-root td {
   padding: 6px 4px;
   border-bottom: 1px solid #f4f4f5;
   text-align: left;
   vertical-align: top;
 }
-#project-finance-report-shell th {
+#project-finance-report-root th {
   font-size: 10px;
   color: #71717a;
   font-weight: 700;
 }
-#project-finance-report-shell .right { text-align: right; }
-#project-finance-report-shell .sum {
+#project-finance-report-root .right { text-align: right; }
+#project-finance-report-root .sum {
   display: flex;
   justify-content: space-between;
   margin-top: 6px;
   font-weight: 700;
 }
-#project-finance-report-shell .cards {
+#project-finance-report-root .cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: 10px;
 }
-#project-finance-report-shell .card {
+#project-finance-report-root .card {
   border: 1px solid #e4e4e7;
   border-radius: 8px;
   padding: 10px;
 }
-#project-finance-report-shell .card .l { font-size: 10px; color: #71717a; }
-#project-finance-report-shell .card .v { margin-top: 4px; font-size: 14px; font-weight: 800; }
-#project-finance-report-shell .note {
+#project-finance-report-root .card .l { font-size: 10px; color: #71717a; }
+#project-finance-report-root .card .v { margin-top: 4px; font-size: 14px; font-weight: 800; }
+#project-finance-report-root .note {
   margin-top: 12px;
   font-size: 10px;
   color: #71717a;
 }
-#project-finance-report-shell .footer {
+#project-finance-report-root .footer {
   margin-top: 20px;
   padding-top: 8px;
   border-top: 1px solid #e4e4e7;
@@ -76,7 +76,7 @@ const css = `
   color: #71717a;
 }
 @media print {
-  #project-finance-report-shell { width: 100%; border: none; }
+  #project-finance-report-root { width: 100%; border: none; }
 }
 `
 
@@ -89,7 +89,7 @@ export default function ProjectFinanceReportDocument({
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
-      <article id="project-finance-report-shell">
+      <article id="project-finance-report-root">
         <div className="top">
           <div>
             <div className="company">{data.company?.companyName || '本公司'}</div>

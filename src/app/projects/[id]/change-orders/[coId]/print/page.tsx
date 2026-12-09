@@ -41,7 +41,7 @@ export default async function ChangeOrderPrintPage({
       <AutoDownloadPdf
         enabled={autodownload}
         quoteNumber={fileName}
-        shellId="change-order-print-shell"
+        rootId="change-order-print-root"
       />
       <div className="no-print flex flex-wrap items-center justify-between gap-2">
         <Link
@@ -53,7 +53,7 @@ export default async function ChangeOrderPrintPage({
         <div className="flex flex-wrap items-center gap-2">
           <QuoteDomPdfButton
             quoteNumber={fileName}
-            shellId="change-order-print-shell"
+            rootId="change-order-print-root"
             missingLabel="找不到後加單內容"
           />
           <PrintButton />
