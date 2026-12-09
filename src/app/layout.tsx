@@ -12,6 +12,14 @@ export const metadata: Metadata = {
   },
   description: 'SK-11+ 工程作業系統：報價、訂單、項目、財務與 WhatsApp',
   applicationName: 'SK-11+',
+  appleWebApp: {
+    title: 'SK-11+',
+    capable: true,
+  },
+  icons: {
+    icon: [{ url: '/brand/sk11-plus-icon.jpg', type: 'image/jpeg' }],
+    apple: [{ url: '/brand/sk11-plus-icon.jpg' }],
+  },
   openGraph: {
     title: 'SK-11+',
     description: 'SK-11+ 工程作業系統：報價、訂單、項目、財務與 WhatsApp',
