@@ -50,3 +50,10 @@ npm run dev
 ## Deploy
 
 見 [`docs/RAILWAY_DEPLOY.md`](docs/RAILWAY_DEPLOY.md)。Ridings 使用**自己的** Railway；`APP_BASE_URL` 與 WhatsApp inbound webhook 必須指向 Ridings 網址，不可共用上游 `sys2027.up.railway.app`。
+
+| Host | Brand you will see |
+|------|--------------------|
+| Ridings Railway (`APP_BASE_URL`) | **SK-11+** + yacht R icon |
+| [`sys2027.up.railway.app`](https://sys2027.up.railway.app) (upstream only) | **deco sys** + purple deco logo |
+
+If an iOS share sheet still shows deco after opening the Ridings URL, hard-refresh / remove the home-screen PWA shortcut so Safari re-reads icons.

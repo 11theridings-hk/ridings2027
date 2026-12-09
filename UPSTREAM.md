@@ -9,7 +9,8 @@
 ## Local deltas vs upstream
 
 - Package name `ridings2027`; README ownership note.
-- User-facing brand **SK-11+** (metadata, nav/login, print footers); icon `public/brand/sk11-plus-icon.jpg` + `src/app/{favicon.ico,icon.png,apple-icon.png}` — not upstream `deco sys`.
+- User-facing brand **SK-11+** (metadata incl. `appleWebApp.title`, nav/login, print footers); icon `public/brand/sk11-plus-icon.jpg` + `src/app/{favicon.ico,icon.png,apple-icon.png}` — not upstream `deco sys`.
+- Live branding: **SK-11+** only on Ridings’ own Railway host. Upstream live [`sys2027.up.railway.app`](https://sys2027.up.railway.app) always shows **deco sys** — do not treat that URL as this product.
 - `docs/PORT_FINDINGS_REPORT.md` — port/security findings for both sides.
 - `docs/DATA_MIGRATION_FROM_SK11.md` — SK11 ETL notes (Ridings-only).
 - `docs/reference/*.pdf` omitted (link in `docs/reference/README.md`).
