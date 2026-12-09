@@ -34,6 +34,55 @@ function countDescendants(node: LedgerCategoryNode): number {
   return kids.reduce((sum, c) => sum + 1 + countDescendants(c), 0)
 }
 
+function moveInList<T>(list: T[], index: number, dir: -1 | 1): T[] {
+  const j = index + dir
+  if (j < 0 || j >= list.length) return list
+  const next = [...list]
+  const tmp = next[index]
+  next[index] = next[j]
+  next[j] = tmp
+  return next
+}
+
+function SortButtons({
+  canUp,
+  canDown,
+  onUp,
+  onDown,
+}: {
+  canUp: boolean
+  canDown: boolean
+  onUp: () => void
+  onDown: () => void
+}) {
+  if (!canUp && !canDown) return null
+  return (
+    <span className="inline-flex shrink-0 overflow-hidden rounded-lg border border-zinc-200 bg-white">
+      <button
+        type="button"
+        disabled={!canUp}
+        onClick={onUp}
+        className="px-2 py-1 text-xs font-semibold text-zinc-700 disabled:opacity-30"
+        aria-label="上移"
+        title="上移"
+      >
+        ↑
+      </button>
+      <span className="w-px bg-zinc-200" aria-hidden />
+      <button
+        type="button"
+        disabled={!canDown}
+        onClick={onDown}
+        className="px-2 py-1 text-xs font-semibold text-zinc-700 disabled:opacity-30"
+        aria-label="下移"
+        title="下移"
+      >
+        ↓
+      </button>
+    </span>
+  )
+}
+
 function Chevron({ open }: { open: boolean }) {
   return (
     <span
@@ -51,6 +100,10 @@ function TreeNodeEditor({
   pathLabel,
   onChange,
   onRemove,
+  onMoveUp,
+  onMoveDown,
+  canMoveUp,
+  canMoveDown,
   ledgerType,
   entityOptions,
   boundEntityId,
@@ -61,6 +114,10 @@ function TreeNodeEditor({
   pathLabel: string
   onChange: (next: LedgerCategoryNode) => void
   onRemove: () => void
+  onMoveUp?: () => void
+  onMoveDown?: () => void
+  canMoveUp?: boolean
+  canMoveDown?: boolean
   ledgerType: LedgerType
   entityOptions: EntityBindOption[]
   boundEntityId: string | null
@@ -74,8 +131,9 @@ function TreeNodeEditor({
   const children = node.children || []
   const canAddChild = depth < MAX_CATEGORY_DEPTH
   const hasBody = children.length > 0 || canAddChild || (depth === 1 && canBindEntity)
-  /** Parents start collapsed so deep trees stay short; leaves stay open for quick edit. */
-  const [open, setOpen] = useState(() => children.length === 0)
+  /** Default collapsed: list shows names only until expanded. */
+  const [open, setOpen] = useState(false)
+  const [editing, setEditing] = useState(false)
   const descendantCount = countDescendants(node)
 
   function commitName() {
@@ -87,8 +145,19 @@ function TreeNodeEditor({
     onChange({ ...node, name: s })
   }
 
+  function startEdit() {
+    setName(node.name)
+    setEditing(true)
+    setOpen(true)
+  }
+
+  function finishEdit() {
+    commitName()
+    setEditing(false)
+  }
+
   async function onBindChange(entityId: string) {
-    if (!canBindEntity || depth !== 1) return
+    if (!editing || !canBindEntity || depth !== 1) return
     setBindPending(true)
     setBindError('')
     try {
@@ -106,6 +175,7 @@ function TreeNodeEditor({
   }
 
   function addChild() {
+    if (!editing) return
     const s = draftChild.trim()
     if (!s || !canAddChild) return
     if (children.some((c) => c.name === s)) {
@@ -131,13 +201,7 @@ function TreeNodeEditor({
   }
 
   function moveChild(i: number, dir: -1 | 1) {
-    const j = i + dir
-    if (j < 0 || j >= children.length) return
-    const list = [...children]
-    const tmp = list[i]
-    list[i] = list[j]
-    list[j] = tmp
-    onChange({ ...node, children: list })
+    onChange({ ...node, children: moveInList(children, i, dir) })
   }
 
   return (
@@ -161,18 +225,29 @@ function TreeNodeEditor({
         <span className="rounded bg-zinc-200 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-600">
           L{depth}
         </span>
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          onBlur={commitName}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault()
-              commitName()
-            }
-          }}
-          className="min-w-0 flex-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-sm font-medium"
-        />
+        {editing ? (
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onBlur={commitName}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                commitName()
+              }
+            }}
+            className="min-w-0 flex-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-sm font-medium"
+            autoFocus
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            className="min-w-0 flex-1 rounded-lg border border-transparent px-2.5 py-1.5 text-left text-sm font-medium text-zinc-900"
+          >
+            {node.name}
+          </button>
+        )}
         {!open && descendantCount > 0 ? (
           <span className="rounded-full bg-zinc-200 px-2 py-0.5 text-[10px] font-semibold text-zinc-600">
             {descendantCount} 子項
@@ -183,15 +258,45 @@ function TreeNodeEditor({
             已掛實體
           </span>
         ) : null}
-        <button
-          type="button"
-          onClick={onRemove}
-          className="rounded-lg border border-red-200 px-2 py-1 text-xs font-semibold text-red-700"
-        >
-          刪除
-        </button>
+        <SortButtons
+          canUp={Boolean(canMoveUp)}
+          canDown={Boolean(canMoveDown)}
+          onUp={() => onMoveUp?.()}
+          onDown={() => onMoveDown?.()}
+        />
+        {editing ? (
+          <>
+            <button
+              type="button"
+              onClick={finishEdit}
+              className="rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs font-semibold text-zinc-800"
+            >
+              完成
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!confirm(`刪除「${node.name}」及其子分類？`)) return
+                onRemove()
+              }}
+              className="rounded-lg border border-red-200 px-2 py-1 text-xs font-semibold text-red-700"
+            >
+              刪除
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={startEdit}
+            className="rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs font-semibold text-zinc-800"
+          >
+            編輯
+          </button>
+        )}
       </div>
-      <p className="mt-1 pl-10 text-[11px] text-zinc-400">{pathLabel}</p>
+      {editing || open ? (
+        <p className="mt-1 pl-10 text-[11px] text-zinc-400">{pathLabel}</p>
+      ) : null}
 
       {open ? (
         <div className="mt-2 space-y-2">
@@ -200,9 +305,9 @@ function TreeNodeEditor({
               <label className="block text-[11px] text-zinc-500">
                 實體掛鉤（代管公司／品牌）
                 <select
-                  className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-sm"
+                  className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-sm disabled:bg-zinc-100"
                   value={boundEntityId || ''}
-                  disabled={bindPending || entityOptions.length === 0}
+                  disabled={!editing || bindPending || entityOptions.length === 0}
                   onChange={(e) => void onBindChange(e.target.value)}
                 >
                   <option value="">不掛鉤</option>
@@ -214,6 +319,9 @@ function TreeNodeEditor({
                   ))}
                 </select>
               </label>
+              {!editing ? (
+                <p className="mt-1 text-[11px] text-zinc-400">按「編輯」後可改掛鉤。</p>
+              ) : null}
               {entityOptions.length === 0 ? (
                 <p className="mt-1 text-[11px] text-zinc-400">
                   尚未建立實體（請到「實體」板塊新增）。
@@ -233,6 +341,10 @@ function TreeNodeEditor({
                   pathLabel={`${pathLabel} / ${child.name}`}
                   onChange={(next) => updateChild(i, next)}
                   onRemove={() => removeChild(i)}
+                  onMoveUp={() => moveChild(i, -1)}
+                  onMoveDown={() => moveChild(i, 1)}
+                  canMoveUp={i > 0}
+                  canMoveDown={i < children.length - 1}
                   ledgerType={ledgerType}
                   entityOptions={entityOptions}
                   boundEntityId={null}
@@ -247,7 +359,7 @@ function TreeNodeEditor({
             </p>
           )}
 
-          {canAddChild ? (
+          {editing && canAddChild ? (
             <div className="flex flex-wrap gap-2">
               <input
                 value={draftChild}
@@ -268,32 +380,6 @@ function TreeNodeEditor({
               >
                 加子層
               </button>
-              {children.length > 1 ? (
-                <span className="flex gap-1">
-                  {children.map((_, i) => (
-                    <span key={i} className="flex gap-0.5">
-                      {i > 0 ? (
-                        <button
-                          type="button"
-                          className="rounded border border-zinc-200 px-1 text-[10px]"
-                          onClick={() => moveChild(i, -1)}
-                        >
-                          ↑
-                        </button>
-                      ) : null}
-                      {i < children.length - 1 ? (
-                        <button
-                          type="button"
-                          className="rounded border border-zinc-200 px-1 text-[10px]"
-                          onClick={() => moveChild(i, 1)}
-                        >
-                          ↓
-                        </button>
-                      ) : null}
-                    </span>
-                  ))}
-                </span>
-              ) : null}
             </div>
           ) : null}
         </div>
@@ -393,6 +479,10 @@ function CategoryTreeEditor({
                     onChange(list)
                   }}
                   onRemove={() => onChange(tree.filter((_, idx) => idx !== i))}
+                  onMoveUp={() => onChange(moveInList(tree, i, -1))}
+                  onMoveDown={() => onChange(moveInList(tree, i, 1))}
+                  canMoveUp={i > 0}
+                  canMoveDown={i < tree.length - 1}
                   ledgerType={ledgerType}
                   entityOptions={entityOptions}
                   boundEntityId={boundIdFor(node.name)}
@@ -486,8 +576,8 @@ export default function FinanceCategorySettingsForm({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="text-sm text-zinc-500">
           支援最多 {MAX_CATEGORY_DEPTH}{' '}
-          層（例如：支出 → 材料 → 木材 → 進口）。有子分類的節點只作分組；真正入帳選末端分類。收入／支出分開管理。點 ▸
-          可摺疊各層與整塊區塊。
+          層（例如：支出 → 材料 → 木材 → 進口）。有子分類的節點只作分組；真正入帳選末端分類。預設只顯示
+          L1 名稱；↑↓ 調整同層順序（儲存後生效）；點 ▸ 展開子層，按「編輯」後才可改名／刪除／加子層／掛實體。
         </p>
         <button
           type="button"
@@ -501,7 +591,7 @@ export default function FinanceCategorySettingsForm({
       <div className="grid gap-4 lg:grid-cols-2">
         <CategoryTreeEditor
           title="收入分類（多層）"
-          hint="入帳選「收入」時逐級選擇。可加子層至 L4。L1 可掛實體。有子層的節點預設摺起。"
+          hint="入帳選「收入」時逐級選擇。可加子層至 L4。L1 可掛實體。↑↓ 自訂同層排序；預設摺起，按「編輯」才可改。"
           tree={income}
           onChange={setIncome}
           warnMissing={incomeWarn}
@@ -512,7 +602,7 @@ export default function FinanceCategorySettingsForm({
         />
         <CategoryTreeEditor
           title="支出分類（多層）"
-          hint="入帳選「支出」時逐級選擇。與收入分類完全獨立。L1 可掛實體。有子層的節點預設摺起。"
+          hint="入帳選「支出」時逐級選擇。與收入分類完全獨立。L1 可掛實體。↑↓ 自訂同層排序；預設摺起，按「編輯」才可改。"
           tree={expense}
           onChange={setExpense}
           ledgerType="EXPENSE"

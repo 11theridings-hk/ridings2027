@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|--------|
 | Upstream | https://github.com/deco-pro1234/sys2027 |
-| Synced to | `52bb1eb` (includes finance category collapse PR #107; prior: security #106 + Entity Hub E4–E6) |
+| Synced to | `8f8d9f4` (finance category edit mode #108 + custom sort #109; prior: collapse #107 / security #106 / Entity Hub E4–E6) |
 | Owned copy | https://github.com/11theridings-hk/ridings2027 |
 
 ## Local deltas vs upstream
