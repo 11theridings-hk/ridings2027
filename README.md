@@ -1,8 +1,8 @@
-# ridings2027（deco sys）— 工程作業系統
+# ridings2027（SK-11+）— 工程作業系統
 
 Greenfield 專案：**報價 → 正式訂單 → 項目（動態／排程／後加單）→ 財務 → WhatsApp Gateway 催收**。
 
-不是舊 deco_sys 項目管理的延續。
+產品站名 **SK-11+**（程式庫／部署仍用 `ridings2027`）。不是舊 deco_sys 項目管理的延續。
 
 本倉庫為 `11theridings-hk/ridings2027`，與上游 [deco-pro1234/sys2027](https://github.com/deco-pro1234/sys2027) 對齊的獨立開發副本。詳見 [`UPSTREAM.md`](./UPSTREAM.md)。
 

@@ -97,7 +97,7 @@ export default function ScheduleItemPrintDocument({ item }: { item: ScheduleItem
       <article id="schedule-item-print-root" className="si-print-root">
         <h1>工作單</h1>
         <div className="sub">
-          deco sys · {item.project ? `${item.project.code} · ${item.project.title}` : '未掛項目'} ·
+          SK-11+ · {item.project ? `${item.project.code} · ${item.project.title}` : '未掛項目'} ·
           香港時間
         </div>
 

@@ -200,7 +200,7 @@ export default async function WhatsAppSettingsPage() {
                 id：<code className="rounded bg-white/80 px-1">{projectId}</code>（同時係用戶「轉#
                 {projectId}」代碼）
               </li>
-              <li>name：例如 deco sys</li>
+              <li>name：例如 SK-11+</li>
               <li>
                 inboundWebhookUrl：
                 <code className="break-all rounded bg-white/80 px-1">{inboundUrl}</code>

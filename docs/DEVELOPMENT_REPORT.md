@@ -1,7 +1,7 @@
-# deco sys（sys2027）開發報告
+# SK-11+（ridings2027）開發報告
 
 > 更新日期：2026-12-08（Asia/Hong_Kong）  
-> 產品名稱：**deco sys**｜程式庫／部署仍多用 `sys2027`  
+> 產品名稱：**SK-11+**｜程式庫／部署仍用 `ridings2027`（上游碼庫多用 `sys2027`／deco） 
 > 即時路線圖：[`SHIPPING_ROADMAP.md`](./SHIPPING_ROADMAP.md)  
 > 逐日記錄：[`DEVELOPMENT_LOG.md`](./DEVELOPMENT_LOG.md)  
 > 早期產品規格：[`ops-system-greenfield-dev-report.md`](./ops-system-greenfield-dev-report.md)
@@ -33,7 +33,7 @@ Greenfield 工程作業系統，主線：
 | DB | PostgreSQL + Prisma 6 |
 | Auth | jose cookie session（`sys2027_session`） |
 | WhatsApp | 外部 Cloud Gateway（HTTPS）；本系統不開第二個 WA client |
-| 品牌 | Logo `public/brand/deco-sys-logo.jpg`；站名 **deco sys** |
+| 品牌 | Logo `public/brand/sk11-plus-icon.jpg`；站名 **SK-11+**；`app/icon.png`／`apple-icon.png`／`favicon.ico` |
 | 正式環境 | Railway，跟 `main`；`start:prod` = migrate + ensure-admin + next start |
 
 環境變數見根目錄 `.env.example`（含 `WA_*`、可選 `OPENAI_API_KEY`）。

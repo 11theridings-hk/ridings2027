@@ -2,7 +2,7 @@
 
 > 狀態：方案稿（待你在 Railway 建好新服務後再執行）  
 > 來源：https://github.com/11theridings-hk/Sk11_finance（FINNE18）  
-> 目標：https://github.com/11theridings-hk/ridings2027（deco sys）
+> 目標：https://github.com/11theridings-hk/ridings2027（SK-11+）
 
 ## 結論
 

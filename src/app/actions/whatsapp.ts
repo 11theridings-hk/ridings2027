@@ -142,7 +142,7 @@ export async function sendWhatsAppTestMessageAction(formData: FormData) {
   const stamp = new Date().toLocaleString('zh-HK', { timeZone: 'Asia/Hong_Kong' })
   const text =
     customText ||
-    `[deco sys 測試] ${dest.kind === 'group' ? '群組' : '私訊'}出站 ${stamp}`
+    `[SK-11+ 測試] ${dest.kind === 'group' ? '群組' : '私訊'}出站 ${stamp}`
 
   const idempotencyKey = `ops-test:${session.userId}:${randomUUID()}`
   const sent = await sendTextMessage({

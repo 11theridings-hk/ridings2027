@@ -75,15 +75,15 @@ export default async function HomePage({
       <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex items-center gap-3">
           <Image
-            src="/brand/deco-sys-logo.jpg"
-            alt="deco sys"
+            src="/brand/sk11-plus-icon.jpg"
+            alt="SK-11+"
             width={48}
             height={48}
             className="rounded-full object-cover"
             priority
           />
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">deco sys</p>
+            <p className="text-xs font-semibold tracking-wider text-zinc-500">SK-11+</p>
             <h1 className="mt-0.5 text-2xl font-semibold text-zinc-900">工程作業系統</h1>
           </div>
         </div>
