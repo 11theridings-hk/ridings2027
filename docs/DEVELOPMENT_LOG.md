@@ -7,23 +7,114 @@
 
 ---
 
-## 怎樣繼續開發（給下一位／下一次 Agent）
+## 2026-12-10
 
-1. 讀 [`DEVELOPMENT_REPORT.md`](./DEVELOPMENT_REPORT.md) §4–§6 確認目前 Phase  
-2. `git checkout main && git pull`；功能分支：`cursor/<name>-3027`  
-3. 改完：`npx tsc --noEmit` → commit → push → PR → **可直接 merge 並告知用戶**（用戶已授權）  
-4. Schema 變更必須加 `prisma/migrations/…`；Railway `start:prod` 會 `migrate deploy`  
-5. WhatsApp／AI 相關：無 token 時規則後備仍要可用；寫入要確認流  
+### 可維護性 Wave 10
+
+- 拆 `ProjectScheduleSection` → `ProjectScheduleFields`／`ProjectScheduleAttachmentPanel`／`project-schedule-types`
+- `LedgerEntryForm`：抽 `LedgerCategoryPathSelect`＋`runLedgerReceiptOcr`；共用 `todayHkInput`
+- `npm run build` 已過
+
+### 接手文件對齊
+
+- 更新 `DEVELOPMENT_REPORT`（日期、§4 Entity／可維護性、§5.1 Waves、架構表、§6 接手優先）
+- `DEVELOPMENT_LOG` 開工 checklist：`build`／intent-fields／actions barrel 規則
+- `SHIPPING_ROADMAP`：P9／P10、Entity Hub、Waves 1–9
+
+### 可維護性 Wave 9
+
+- 拆 `FinanceRecurringPanel` → `FinanceRecurringRuleForm`＋`finance-recurring-dates`
+- 拆 `FinanceCategorySettingsForm` → `FinanceCategoryTreeEditor`＋`finance-category-tree-utils`；主表單變薄
+- `npm run build` 已過
+
+### 可維護性 Wave 8
+
+- 拆 `actions/quotes.ts` → `quotes/crud`＋`lifecycle`＋`quotes-shared`；`actions/projects.ts` → `projects/core`＋`schedule`＋`projects-shared`
+- Barrel 用 async wrapper（同 #129），`npm run build` 已過
+
+### 可維護性 Wave 7
+
+- WhatsApp `IntentFieldsMap`／`IntentFieldsBag`／`AnalyzeResultFor`；skills 用 `fieldsFor`／`projectCodeFromFields` 等讀欄
+- `period-fields` 回傳 `MonthFields`／`CompanyPeriodFields`；LLM／短碼 `coerceIntentFields`
+
+### 修復：server actions barrel 導致 Railway build 失敗
+
+- Next/Turbopack 對 `export { fn } from './mod'` 的 `'use server'` 會變成「無匯出」→ client 組件 import 炸
+- `actions/finance.ts`／`actions/entities.ts` 改為薄 wrapper 再 export（實作仍在子模組）
+
+### 可維護性 Wave 6
+
+- 拆 `actions/entities.ts`（765 行）→ `entities/core`／`tasks`／`contracts`／`contacts`＋`entities-shared`；`actions/entities.ts` 保持 barrel re-export
+
+### 可維護性 Wave 5
+
+- 拆 `QuoteForm.tsx`：`QuoteFormScopeOcr`（AI 拆解）、`QuoteFormInstallments`（付款期數）、`quote-form-types`／`quote-form-numbers`；公開 `QuoteFormLine`／`QuoteFormInstallment` 型別不變
+
+### 可維護性 Wave 4
+
+- `finance/page.tsx`：頂部總結卡／tab badge 用輕量 aggregate／count；ledger 列表、應收、應付明細、週期規則、實體選項、項目下拉改依 `activeTab` 才載
+- 週期 badge 離 tab 時用 `count`（不跑 `ensureRecurringOccurrences`）
+
+### 可維護性 Wave 3
+
+- 拆 `actions/finance.ts`（752 行）→ `finance/payments.ts`＋`finance/ledger.ts`＋`finance-shared`；`actions/finance.ts` 保持 barrel re-export，呼叫端不用改
+
+### 可維護性 Wave 2
+
+- 拆 `whatsapp/ai/analyze.ts` → `analyze-shared`／`analyze-heuristics`／`analyze-llm`／`analyze-followup`＋薄 orchestration；公開 API／`__test` 不變
+- `npm test` 仍覆蓋 heuristic／短碼／期間
+
+### 實體附件預覽／合約事項附件＋OCR
+
+- 修文件空白預覽：`GET /api/entities/attachments/[id]` 串流 bytes（inline／download）；文件／合約／事項共用縮圖畫廊
+- 事項 `entityTaskId` 附件（migration `entity_task_attachments`）；合約／事項可上載＋可選 AI 辨識填欄（`/api/entities/doc-ocr`）
+- 文件庫列表排除合約／事項附件（`entityContractId`／`entityTaskId` 皆空）
+
+### 可維護性 Wave 1
+
+- 共用：`resolveCompanyPeriodFromFields`／`companyPeriodPrintQuery`；`loadProjectFinanceReport`（網頁＋WA P2）
+- 刪死碼：`assertModulePage`、OCR `extractQuoteScopeFromImages`、`receivable-reminders` shim；生產選單不再列未實作技能
+- 慣例：`docs/CONVENTIONS.md`；加 `npm test`（vitest）覆蓋短碼／期間解析／heuristic 抽樣
+- 接手優先：勿重寫架構；先測意圖路由＋抽共用 loader
+
+### 審計「匯出完整記錄」MVP
+
+- API：`GET /api/finance/audit-export?scope=company|entity|project|my&…期間`
+- ZIP：`00_summary.html`、`01_ledger_detail.html`／`.csv`、`MANIFEST.csv`、`attachments/` 預留
+- 行號命名：`attachments/{####}_{YYYY-MM-DD}_{id8}/`；本版未打包附件本體（HTML 可列印另存 PDF）
+- 出口：公司／實體報表篩選與列印頁、項目財務、我的帳目
+
+### WhatsApp 實體財報自然句（P9）
+
+- 新 intent／技能：`entity_finance_report`（短碼 P9）；模組 `entities`
+- 名稱模糊搜尋：`src/lib/whatsapp/resolve-entity.ts`（權限內；多筆則請澄清）
+- 啟發式／LLM：「我想要ABC公司十二月份的財務報表」→ 實體＋期間；與綜合／項目財報分流
+- 中文月份「十二月」等按當年解析（`period-fields.ts`）
+
+### 實體通訊錄＋名片 OCR
+
+- `EntityContact`：Customer ↔ Entity 多對多；實體詳情 Tab「通訊錄」
+- 新增／掛入／移除（移除只取消關聯）；需實體 EDIT＋`manageContacts`
+- 名片 Vision OCR：`/api/contacts/card-ocr`；新增聯絡人表單（全域＋實體內）可上傳圖片填欄
+
+### WhatsApp 實體通訊錄查詢（P10）
+
+- 新 intent／技能：`list_entity_contacts`（短碼 P10）；模組 `entities`；`viewEntities`
+- 複用 `resolve-entity`；回覆聯絡人摘要＋`/entities/{id}?tab=contacts`
+- 啟發式／LLM：「查ABC公司聯絡人」「實體通訊錄 ABC」；與 U2 新建聯絡人分流
 
 ---
 
-## 2026-12-10
+## 怎樣繼續開發（給下一位／下一次 Agent）
 
-### 品牌更名 SK-11+（2026-12-10）
+1. 讀 [`CONVENTIONS.md`](./CONVENTIONS.md)＋[`DEVELOPMENT_REPORT.md`](./DEVELOPMENT_REPORT.md) §4–§6／§5.1  
+2. `git checkout main && git pull`；功能分支：`cursor/<name>-3027`  
+3. 改完：`npx tsc --noEmit` →（若動到 `actions/*` 或 client import actions）`npm run build` → commit → push → PR → **可直接 merge 並告知用戶**（用戶已授權）  
+4. Schema 變更必須加 `prisma/migrations/…`；Railway `start:prod` 會 `migrate deploy`  
+5. WhatsApp／AI：無 token 時規則後備仍要可用；寫入要確認流；fields 走 `IntentFieldsMap`／`fieldsFor`  
+6. Server actions barrel：**禁止** `export { fn } from`；用 async wrapper；shared helper 檔不要 `'use server'`  
 
-- 站名／metadata／Open Graph／登入／首頁／BrandMark → **SK-11+**
-- 圖示：`public/brand/sk11-plus-icon.jpg`；`src/app/favicon.ico`、`icon.png`、`apple-icon.png`
-- 列印頁尾、WhatsApp 測試文案、AI `X-Title` 一併更新；package 名仍 `ridings2027`
+---
 
 ## 2026-12-09
 
@@ -135,6 +226,12 @@
 
 入口：`POST /api/cron/reminders`（`CRON_SECRET`）。共用投遞：`src/lib/reminders/dispatch-whatsapp.ts`。  
 事件驅動：`src/lib/reminders/event-notify.ts`（`notifyProjectOpsGroup`／`notifyFinanceStaff`／`notifyAdmins`；寫入後 fire-and-forget，失敗唔影響業務）。
+
+### 實體提醒＋關聯標籤（2026-12-10）
+
+- 共用文案：`src/lib/reminders/relation-labels.ts`（`關聯項目`／`關聯實體`；有則顯示）
+- 應付應收日報、財務變動日報、重複收支待入帳列、實體事項 digest、Ledger 入帳事件推送：補關聯實體（及項目）
+- 新增合約到期 digest：`entity-contract-digest.ts`（ACTIVE、`endAt` ≤ 今日+7；ADMIN／FINANCE＋實體 EDIT 成員）
 
 ### WhatsApp 提醒階段 C（事件驅動＋財務員報價變動）（2026-12-08）
 
@@ -339,9 +436,9 @@
 
 ### 品牌
 
-- 站名 **SK-11+**（原 deco sys）；Logo `public/brand/sk11-plus-icon.jpg`、`src/app/icon.png`／`apple-icon.png`／`favicon.ico`
-- 頂欄 `BrandMark`、登入／首頁、metadata／Open Graph
-- 歷史：deco sys 初版為 PR #7；Ridings 更名見後續 PR
+- 站名 **deco sys**；Logo `public/brand/deco-sys-logo.jpg`、`src/app/icon.jpg`
+- 頂欄 `BrandMark`、登入／首頁、metadata icons  
+- PR #7
 
 ### 後加單 PDF 手機直屏
 
@@ -381,7 +478,8 @@
 ### WhatsApp AI 指令骨架
 
 - 白名單→User／`can()`；analyze（LLM 可選＋heuristic）；pending 確認  
-- 技能：`create_contact`；`record_payment`／`add_project_update` stub  
+- 技能：`create_contact`；`record_payment`／`add_project_update`（其後已實作為真技能）  
+
 - `src/lib/whatsapp/*`、inbound 處理  
 - PR #1｜migration `20261208040000_whatsapp_ai_commands`  
 - **未做：** Gateway E2E、入帳／日誌真技能、固定指令選單

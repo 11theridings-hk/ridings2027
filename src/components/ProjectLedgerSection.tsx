@@ -1,12 +1,20 @@
 'use client'
 
 import CollapsibleCreatePanel from '@/components/CollapsibleCreatePanel'
-import LedgerEntryForm, { type LedgerProjectOption } from '@/components/LedgerEntryForm'
+import LedgerEntryForm, {
+  type LedgerEntityOption,
+  type LedgerProjectOption,
+} from '@/components/LedgerEntryForm'
 import {
   LedgerAttachmentPanel,
   type LedgerAttachmentView,
 } from '@/components/LedgerAttachmentFields'
+import LedgerEntryUpdatesPanel, {
+  type LedgerEntryUpdateView,
+} from '@/components/LedgerEntryUpdatesPanel'
+import LedgerPaymentMethodField from '@/components/LedgerPaymentMethodField'
 import LedgerVoidButton from '@/components/LedgerVoidButton'
+import { applyLedgerOcrFields } from '@/app/actions/finance'
 import type { LedgerCategoryNode } from '@/lib/ledger-categories'
 import { formatHkd } from '@/lib/money'
 
@@ -16,12 +24,15 @@ export type ProjectLedgerRow = {
   dateLabel: string
   amount: number
   category: string | null
+  content: string | null
   note: string | null
+  paymentMethod: string | null
   isPayable?: boolean
   payablePaidAtLabel?: string | null
   voidedAtLabel?: string | null
   voidReason?: string | null
   attachments: LedgerAttachmentView[]
+  updates: LedgerEntryUpdateView[]
 }
 
 export default function ProjectLedgerSection({
@@ -33,6 +44,8 @@ export default function ProjectLedgerSection({
   expenseCategoryTree,
   entries,
   aiModuleActive = true,
+  paymentMethodOptions = [],
+  entityOptions = [],
 }: {
   projectId: string
   projectCode: string
@@ -42,6 +55,8 @@ export default function ProjectLedgerSection({
   expenseCategoryTree: LedgerCategoryNode[]
   entries: ProjectLedgerRow[]
   aiModuleActive?: boolean
+  paymentMethodOptions?: string[]
+  entityOptions?: LedgerEntityOption[]
 }) {
   const projects: LedgerProjectOption[] = [
     { id: projectId, code: projectCode, title: projectTitle },
@@ -68,6 +83,7 @@ export default function ProjectLedgerSection({
               defaultProjectId={projectId}
               lockProject
               aiModuleActive={aiModuleActive}
+              entityOptions={entityOptions}
             />
           </CollapsibleCreatePanel>
         </div>
@@ -99,11 +115,22 @@ export default function ProjectLedgerSection({
                       </span>
                     ) : null}
                   </div>
+                  {e.content ? (
+                    <div className={`mt-0.5 text-sm text-zinc-800 ${voided ? 'line-through' : ''}`}>
+                      {e.content}
+                    </div>
+                  ) : null}
                   <div className="mt-0.5 text-xs text-zinc-500">
                     {e.dateLabel}
                     {e.note ? ` · ${e.note}` : ''}
                     {e.voidReason ? ` · 原因：${e.voidReason}` : ''}
                   </div>
+                  <LedgerPaymentMethodField
+                    ledgerEntryId={e.id}
+                    value={e.paymentMethod}
+                    options={paymentMethodOptions}
+                    canManage={canManage && !voided}
+                  />
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <div className={`font-semibold text-zinc-900 ${voided ? 'line-through' : ''}`}>
@@ -118,7 +145,25 @@ export default function ProjectLedgerSection({
                 ledgerEntryId={e.id}
                 attachments={e.attachments}
                 canManage={canManage && !voided}
+                aiModuleActive={aiModuleActive}
+                onAiFill={
+                  canManage && !voided
+                    ? async (result) => {
+                        await applyLedgerOcrFields(e.id, {
+                          content: result.content,
+                          note: result.note,
+                        })
+                      }
+                    : undefined
+                }
               />
+              {!voided || e.updates.length > 0 ? (
+                <LedgerEntryUpdatesPanel
+                  ledgerEntryId={e.id}
+                  updates={e.updates}
+                  canManage={canManage && !voided}
+                />
+              ) : null}
             </li>
             )
           })}

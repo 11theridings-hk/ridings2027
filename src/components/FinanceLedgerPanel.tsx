@@ -2,12 +2,20 @@
 
 import Link from 'next/link'
 import CollapsibleCreatePanel from '@/components/CollapsibleCreatePanel'
-import LedgerEntryForm, { type LedgerProjectOption } from '@/components/LedgerEntryForm'
+import LedgerEntryForm, {
+  type LedgerEntityOption,
+  type LedgerProjectOption,
+} from '@/components/LedgerEntryForm'
 import {
   LedgerAttachmentPanel,
   type LedgerAttachmentView,
 } from '@/components/LedgerAttachmentFields'
+import LedgerEntryUpdatesPanel, {
+  type LedgerEntryUpdateView,
+} from '@/components/LedgerEntryUpdatesPanel'
+import LedgerPaymentMethodField from '@/components/LedgerPaymentMethodField'
 import LedgerVoidButton from '@/components/LedgerVoidButton'
+import { applyLedgerOcrFields } from '@/app/actions/finance'
 import type { LedgerCategoryNode } from '@/lib/ledger-categories'
 import { formatHkd } from '@/lib/money'
 
@@ -17,9 +25,12 @@ export type FinanceLedgerRow = {
   dateLabel: string
   amount: number
   category: string | null
+  content: string | null
   note: string | null
+  paymentMethod: string | null
   project: { id: string; code: string; title: string } | null
   attachments: LedgerAttachmentView[]
+  updates: LedgerEntryUpdateView[]
   voidedAtLabel?: string | null
   voidReason?: string | null
 }
@@ -40,6 +51,8 @@ export default function FinanceLedgerPanel({
   description,
   createLabel,
   aiModuleActive = true,
+  paymentMethodOptions = [],
+  entityOptions = [],
 }: {
   canManage: boolean
   projects: LedgerProjectOption[]
@@ -58,6 +71,8 @@ export default function FinanceLedgerPanel({
   description?: string
   createLabel?: string
   aiModuleActive?: boolean
+  paymentMethodOptions?: string[]
+  entityOptions?: LedgerEntityOption[]
 }) {
   const filtered =
     entryType === 'ALL' ? entries : entries.filter((e) => e.type === entryType)
@@ -68,10 +83,10 @@ export default function FinanceLedgerPanel({
   const blurb =
     description ||
     (entryType === 'INCOME'
-      ? '客戶收款請用「應收收款」或項目登記收款（會同步入帳）。其他收入亦可在此入帳。'
+      ? '客戶收款請用「應收收款」或項目登記收款（會同步入帳為一整筆）。其他收入亦可在此入帳。'
       : entryType === 'EXPENSE'
         ? '可勾選「應付款」列入應付清單；付清後再標已付並上傳憑證。'
-        : '所有實收／實支以 Ledger 為準。項目「登記收款」或此處「應收收款」都會入帳並沖應收；勿同一筆客款重複輸入。')
+        : '所有實收／實支以 Ledger 為準。一筆客款只記一筆收入；期數沖減只影響應收對帳。')
   const buttonLabel =
     createLabel ||
     (entryType === 'INCOME' ? '＋ 新增收入' : entryType === 'EXPENSE' ? '＋ 新增支出' : '＋ 新增收支')
@@ -123,6 +138,7 @@ export default function FinanceLedgerPanel({
                 defaultType={lockedType || 'EXPENSE'}
                 lockType={Boolean(lockedType)}
                 aiModuleActive={aiModuleActive}
+                entityOptions={entityOptions}
               />
             </CollapsibleCreatePanel>
           </div>
@@ -146,6 +162,11 @@ export default function FinanceLedgerPanel({
                         </span>
                       ) : null}
                     </div>
+                    {e.content ? (
+                      <div className={`mt-0.5 text-sm text-zinc-800 ${voided ? 'line-through' : ''}`}>
+                        {e.content}
+                      </div>
+                    ) : null}
                     <div className="mt-0.5 text-xs text-zinc-500">
                       {e.dateLabel}
                       {e.project ? (
@@ -161,6 +182,12 @@ export default function FinanceLedgerPanel({
                       {e.note ? ` · ${e.note}` : ''}
                       {e.voidReason ? ` · 原因：${e.voidReason}` : ''}
                     </div>
+                    <LedgerPaymentMethodField
+                      ledgerEntryId={e.id}
+                      value={e.paymentMethod}
+                      options={paymentMethodOptions}
+                      canManage={canManage && !voided}
+                    />
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <div className={`font-semibold text-zinc-900 ${voided ? 'line-through' : ''}`}>
@@ -171,16 +198,32 @@ export default function FinanceLedgerPanel({
                     ) : null}
                   </div>
                 </div>
+                <LedgerAttachmentPanel
+                  ledgerEntryId={e.id}
+                  attachments={e.attachments}
+                  canManage={canManage && !voided}
+                  aiModuleActive={aiModuleActive}
+                  onAiFill={
+                    canManage && !voided
+                      ? async (result) => {
+                          await applyLedgerOcrFields(e.id, {
+                            content: result.content,
+                            note: result.note,
+                          })
+                        }
+                      : undefined
+                  }
+                />
                 {!voided ? (
-                  <LedgerAttachmentPanel
+                  <LedgerEntryUpdatesPanel
                     ledgerEntryId={e.id}
-                    attachments={e.attachments}
+                    updates={e.updates}
                     canManage={canManage}
                   />
-                ) : e.attachments.length > 0 ? (
-                  <LedgerAttachmentPanel
+                ) : e.updates.length > 0 ? (
+                  <LedgerEntryUpdatesPanel
                     ledgerEntryId={e.id}
-                    attachments={e.attachments}
+                    updates={e.updates}
                     canManage={false}
                   />
                 ) : null}

@@ -67,6 +67,20 @@ enum LedgerType {
   EXPENSE
 }
 
+enum RecurringIntervalUnit {
+  DAY
+  WEEK
+  MONTH
+  YEAR
+}
+
+enum RecurringOccurrenceStatus {
+  DUE
+  POSTED
+  SKIPPED
+  SNOOZED
+}
+
 enum EntityStatus {
   ACTIVE
   ARCHIVED
@@ -143,6 +157,9 @@ model User {
   auditEvents       AuditEvent[]
   ledgerEntries     LedgerEntry[]
   ledgerEntriesVoided LedgerEntry[]      @relation("LedgerEntryVoidedBy")
+  ledgerEntryUpdates LedgerEntryUpdate[]
+  ledgerRecurringRules LedgerRecurringRule[]
+  ledgerRecurringPosted LedgerRecurringOccurrence[] @relation("RecurringPostedBy")
   paymentsRecorded  Payment[]
   paymentBatches    PaymentBatch[]
   changeOrders      ChangeOrder[]        @relation("ChangeOrderCreator")
@@ -174,6 +191,7 @@ model Customer {
   orders         Order[]
   projects       Project[]
   paymentBatches PaymentBatch[]
+  entityContacts EntityContact[]
 
   @@index([companyName])
   @@index([name])
@@ -210,6 +228,11 @@ model CompanyProfile {
    * Ledger 支出分類（每行一項）。留空則用系統預設支出清單。
    */
   ledgerExpenseCategories String?
+  /**
+   * Ledger／收款共用「付款方式」選單（每行一項）。留空則用系統預設。
+   * 入帳後可補填／修改；不放在新建入帳主表單。
+   */
+  ledgerPaymentMethods String?
   /**
    * WhatsApp 大眾群組 JID（…@g.us）。項目未綁專屬群時，營運提醒 fallback 至此。
    */
@@ -351,6 +374,7 @@ model Project {
   updates       ProjectUpdate[]
   receivables   Receivable[]
   ledgerEntries LedgerEntry[]
+  ledgerRecurringRules LedgerRecurringRule[]
   scheduleItems ScheduleItem[]
   attachments   Attachment[]
 
@@ -448,13 +472,17 @@ model Receivable {
   dueDate     DateTime?
   paidAmount  Float            @default(0)
   notes       String?
+  /** 可選：關聯實體樹節點（entities 板塊開通時使用） */
+  entityId    String?
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 
   project  Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  entity   Entity?   @relation(fields: [entityId], references: [id], onDelete: SetNull)
   payments Payment[]
 
   @@index([projectId, status, dueDate])
+  @@index([entityId])
 }
 
 /**
@@ -515,11 +543,20 @@ model LedgerEntry {
   date        DateTime
   amount      Float
   category    String?
+  /** 簡述款項來歷／名目（與備註分開；AI 建議約 15 字內） */
+  content     String?
   note        String?
+  /**
+   * 付款／收款方式（結算資料）。入帳後可補填或修改；不計入盈虧鎖定欄。
+   */
+  paymentMethod String?
   projectId   String?
+  /** 可選：關聯實體樹節點（entities 板塊開通時；報表向上彙總） */
+  entityId    String?
   /**
    * 收入且掛項目：沖減應收（FIFO 寫 Payment）。
    * 登記收款／整筆分拆亦會建立 reducesReceivable=true 的 Ledger，令現金帳與應收同步。
+   * 一筆實收只對應一筆 Ledger；多期 Payment 回指同一 ledgerEntryId。
    */
   reducesReceivable Boolean @default(false)
   /**
@@ -542,17 +579,100 @@ model LedgerEntry {
   updatedAt   DateTime   @updatedAt
 
   project     Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  entity      Entity?      @relation(fields: [entityId], references: [id], onDelete: SetNull)
   createdBy   User?        @relation(fields: [createdById], references: [id])
   voidedBy    User?        @relation("LedgerEntryVoidedBy", fields: [voidedById], references: [id], onDelete: SetNull)
   attachments Attachment[]
   /** 由此帳目沖應收，或登記收款時鏡射建立的 Payment */
   collectionPayments Payment[]
+  statusUpdates LedgerEntryUpdate[]
+  recurringOccurrence LedgerRecurringOccurrence?
 
   @@index([projectId, date])
   @@index([type, date])
   @@index([projectId, reducesReceivable])
   @@index([isPayable, payablePaidAt])
   @@index([voidedAt])
+  @@index([entityId, date])
+}
+
+/** 收支入帳後可追加的狀況備註（不可改原欄，只能新增） */
+model LedgerEntryUpdate {
+  id            String   @id @default(uuid())
+  ledgerEntryId String
+  authorId      String
+  body          String
+  createdAt     DateTime @default(now())
+
+  ledgerEntry LedgerEntry @relation(fields: [ledgerEntryId], references: [id], onDelete: Cascade)
+  author      User        @relation(fields: [authorId], references: [id])
+
+  @@index([ledgerEntryId, createdAt])
+}
+
+/**
+ * 恆常／重複收支規則：只定義「應該發生」；確認後才寫正式 Ledger。
+ */
+model LedgerRecurringRule {
+  id               String                @id @default(uuid())
+  type             LedgerType
+  category         String
+  content          String?
+  note             String?
+  amount           Float
+  projectId        String?
+  entityId         String?
+  /** 支出規則：確認入帳時預設勾應付款 */
+  isPayable        Boolean               @default(false)
+  paymentMethod    String?
+  intervalUnit     RecurringIntervalUnit
+  /** 每 N 個單位（≥1） */
+  intervalCount    Int                   @default(1)
+  startDate        DateTime
+  endDate          DateTime?
+  /** 到期前幾日出現在待辦／提醒（0＝當日） */
+  remindDaysBefore Int                   @default(0)
+  active           Boolean               @default(true)
+  /** 下一期預計到期日（產生實例後推進） */
+  nextDueDate      DateTime
+  createdById      String?
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+
+  project     Project?                    @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  entity      Entity?                     @relation(fields: [entityId], references: [id], onDelete: SetNull)
+  createdBy   User?                       @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  occurrences LedgerRecurringOccurrence[]
+
+  @@index([active, nextDueDate])
+  @@index([projectId])
+  @@index([entityId])
+  @@index([type, active])
+}
+
+/** 某一期到期實例：確認入帳／跳過／延後 */
+model LedgerRecurringOccurrence {
+  id             String                     @id @default(uuid())
+  ruleId         String
+  dueDate        DateTime
+  /** 建立時從規則帶入；確認時可改 */
+  amount         Float
+  status         RecurringOccurrenceStatus  @default(DUE)
+  ledgerEntryId  String?                    @unique
+  skippedReason  String?
+  snoozedUntil   DateTime?
+  postedAt       DateTime?
+  postedById     String?
+  createdAt      DateTime                   @default(now())
+  updatedAt      DateTime                   @updatedAt
+
+  rule        LedgerRecurringRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  ledgerEntry LedgerEntry?        @relation(fields: [ledgerEntryId], references: [id], onDelete: SetNull)
+  postedBy    User?               @relation("RecurringPostedBy", fields: [postedById], references: [id], onDelete: SetNull)
+
+  @@unique([ruleId, dueDate])
+  @@index([status, dueDate])
+  @@index([ruleId, status])
 }
 
 /** 項目工作排程（set／拆／演出等）— 與報價加項分開，負責何時何地做什麼 */
@@ -599,6 +719,8 @@ model Attachment {
   entityId         String?
   /** Entity contract file (optional; also set entityId for ownership). */
   entityContractId String?
+  /** Entity task file (optional; also set entityId for ownership). */
+  entityTaskId     String?
   createdAt        DateTime @default(now())
 
   project        Project?        @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -606,12 +728,14 @@ model Attachment {
   ledgerEntry    LedgerEntry?    @relation(fields: [ledgerEntryId], references: [id], onDelete: Cascade)
   entity         Entity?         @relation(fields: [entityId], references: [id], onDelete: Cascade)
   entityContract EntityContract? @relation(fields: [entityContractId], references: [id], onDelete: Cascade)
+  entityTask     EntityTask?     @relation(fields: [entityTaskId], references: [id], onDelete: Cascade)
 
   @@index([projectId])
   @@index([scheduleItemId])
   @@index([ledgerEntryId])
   @@index([entityId])
   @@index([entityContractId])
+  @@index([entityTaskId])
 }
 
 model WhatsAppTarget {
@@ -812,8 +936,9 @@ model ModuleEntitlementAudit {
 }
 
 /**
- * 代管業務主體（獨立公司／品牌標籤）。
- * L1 分類掛鉤見 EntityCategoryBinding；帳目以 category path 第一段歸屬。
+ * 代管業務主體樹：L1 公司 → L2 分支（公司／物業／資產）→ L3 備用單元。
+ * 帳目以 LedgerEntry.entityId 直接關聯；報表含本節點＋子孫（不上滲到子孫）。
+ * EntityCategoryBinding 僅作舊資料過渡，新帳勿再依賴分類掛鉤。
  */
 model Entity {
   id          String       @id @default(uuid())
@@ -821,22 +946,33 @@ model Entity {
   name        String
   status      EntityStatus @default(ACTIVE)
   note        String?
+  /** 1＝實體／公司，2＝分支，3＝備用層；根節點 parentId 必空且 depth=1 */
+  depth       Int          @default(1)
+  parentId    String?
   createdById String?
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
+  parent      Entity?                 @relation("EntityTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children    Entity[]                @relation("EntityTree")
   createdBy   User?                   @relation("EntityCreator", fields: [createdById], references: [id], onDelete: SetNull)
   bindings    EntityCategoryBinding[]
   attachments Attachment[]
   tasks       EntityTask[]
   contracts   EntityContract[]
   members     EntityMember[]
+  contacts    EntityContact[]
+  ledgerEntries LedgerEntry[]
+  ledgerRecurringRules LedgerRecurringRule[]
+  receivables Receivable[]
 
   @@index([status, name])
   @@index([code])
+  @@index([parentId, depth])
+  @@index([depth, status])
 }
 
-/** 收支分類樹 L1 ↔ 實體（同一 ledgerType+l1Name 只能掛一個實體） */
+/** @deprecated 舊：L1 分類↔實體。新帳請用 LedgerEntry.entityId。 */
 model EntityCategoryBinding {
   id         String     @id @default(uuid())
   entityId   String
@@ -869,9 +1005,10 @@ model EntityTask {
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 
-  entity    Entity @relation(fields: [entityId], references: [id], onDelete: Cascade)
-  assignee  User?  @relation("EntityTaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
-  createdBy User?  @relation("EntityTaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  entity      Entity       @relation(fields: [entityId], references: [id], onDelete: Cascade)
+  assignee    User?        @relation("EntityTaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdBy   User?        @relation("EntityTaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  attachments Attachment[]
 
   @@index([entityId, status, dueAt])
   @@index([dueAt, status])
@@ -912,4 +1049,26 @@ model EntityMember {
 
   @@unique([entityId, userId])
   @@index([userId])
+}
+
+/**
+ * 實體通訊錄：Customer（全域聯絡人）↔ Entity 多對多。
+ * 一人可掛多個實體；實體 Tab 快速查找窗口聯絡人。
+ */
+model EntityContact {
+  id         String   @id @default(uuid())
+  entityId   String
+  customerId String
+  /** 窗口角色／關係，例如「財務」「工地負責人」 */
+  roleLabel  String?
+  note       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  entity   Entity   @relation(fields: [entityId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@unique([entityId, customerId])
+  @@index([customerId])
+  @@index([entityId, createdAt])
 }

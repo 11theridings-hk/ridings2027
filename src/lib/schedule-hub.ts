@@ -92,7 +92,7 @@ export function resolveScheduleHubRange(opts: {
   if (opts.mode === 'range') {
     const a = parseYmd(opts.from) || { year: today.year, month: today.month, day: today.day }
     const b = parseYmd(opts.to) || a
-    let from = hkDayStart(a.year, a.month, a.day)
+    const from = hkDayStart(a.year, a.month, a.day)
     let toExclusive = hkDayStart(b.year, b.month, b.day)
     // inclusive end day → next day start
     toExclusive = new Date(toExclusive.getTime() + 24 * 60 * 60 * 1000)

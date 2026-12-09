@@ -21,11 +21,11 @@
 | 議題 | 決策 |
 |------|------|
 | 形態 | 同一 codebase／DB；新 `moduleId: entities`（顯示名「實體」） |
-| 依賴 | 建議至少已開通 `finance`；文件／合約／事項不依賴 `quotes-ops` |
+| 依賴 | 建議至少已開通 `finance`；文件／合約／事項不依賴 `quotes`／`projects` |
 | 實體本體 | **一等公民表 `Entity`**，不是只在分類 JSON 上貼 flag |
 | 分類關係 | L1 **掛鉤**（binding），可改名／解綁；歷史帳靠 path 或快取 `entityId` 歸屬 |
 | 收入／支出 | 一個 Entity **可同時**綁收入 L1 與支出 L1（名稱可不同） |
-| 與項目 | **正交**：項目屬 `quotes-ops`；帳目可同時有 `projectId` + 實體歸屬 |
+| 與項目 | **正交**：項目屬 `projects`；帳目可同時有 `projectId` + 實體歸屬 |
 | 應收（AR） | 第一版實體報表以 **Ledger 現金／應付視角**為主；項目應收仍在項目／財務應收 |
 | 未掛鉤 L1 | 只出現在總財務；實體列表不顯示 |
 | UI／開通 | 遵守雙軸：角色隱藏；未開通板塊 show+lock |
@@ -97,8 +97,9 @@ Voided 帳目：與總財務一致——軟撤銷者不進合計（若已合入 
 | 資源 | 建議 | 說明 |
 |------|------|------|
 | 文件 | `Attachment.entityId` 或 `EntityDocument` | ownership 在實體；勿與項目／Ledger 附件混主鍵語意 |
-| 事項 | `EntityTask`（標題、內容、dueAt、status、assignee?） | 提醒走現有 Reminder／WhatsApp 管線（`entities` 開通時才派） |
-| 合約 | `EntityContract`（標題、對方、起迄、status、檔案） | 第一版**不**自動產生 Ledger／應收 |
+| 事項 | `EntityTask`（標題、內容、dueAt、status、assignee?）＋`Attachment.entityTaskId` | 提醒走 Reminder／WhatsApp；附件可預覽／下載；可選 Vision OCR 填欄 |
+| 合約 | `EntityContract`＋`Attachment.entityContractId` | **不**自動產生 Ledger／應收；附件預覽走 serve API；可選 OCR 填欄 |
+| 通訊錄 | `EntityContact`（`entityId`＋`customerId`） | 沿用全域 `Customer`；多對多；實體 Tab 新增／掛入；名片 OCR 可填欄位；WhatsApp 拉取 `P10`／`list_entity_contacts` |
 
 ---
 
@@ -148,7 +149,7 @@ Voided 帳目：與總財務一致——軟撤銷者不進合計（若已合入 
           ┌─────────────────────┼─────────────────────┐
           │                     │                     │
      總財務 /finance      實體篩選報表           projectId → 項目
-     (finance 板塊)       (entities 板塊)         (quotes-ops)
+     (finance 板塊)       (entities 板塊)         (projects)
 ```
 
 | 場景 | 去哪裡 |
@@ -201,8 +202,9 @@ Seed：既有 entitlement 表有列時，新模組列需 `ensureEntitlementRowsS
 | **E1** | `Entity` + Binding + 分類 UI 掛鉤 + `/entities` 列表／詳情收支表 | 能按實體列出 Ledger、合計正確 |
 | **E2** | 實體期間 PDF／列印報表 | 與公司財報資訊同位階、範圍僅該實體 |
 | **E3** | 文件區（`Attachment.entityId`） | 上傳／列表／刪除；`manageEntities`；與項目／Ledger 附件分屬 |
-| **E4** | 事項 + 到期提醒（WhatsApp 可選） | `EntityTask`；cron `entity-task:due:{day}:{taskId}:{addr}` 幂等 |
+| **E4** | 事項 + 到期提醒（WhatsApp 可選） | `EntityTask`；cron `entity-task:due:{day}:{taskId}:{addr}` 幂等；文案含「關聯實體」 |
 | **E5** | 合約 | `EntityContract`＋`Attachment.entityContractId`；不產生 Ledger |
+| **E5b** | 合約到期提醒 | ACTIVE 且 `endAt` ≤ 今日+7 日（含已過期未改狀態）；`entity-contract:due:{day}:{contractId}:{addr}`；收件 ADMIN／FINANCE＋實體 EDIT 成員 |
 | **E6** | EntityMember 範圍權限 | ADMIN／FINANCE 見全部；QUOTER 僅 membership（VIEW／EDIT） |
 
 **售賣最小集：** E0＋E1＋E2（子帳本價值）。文件／事項／合約為加價或同包伸延。

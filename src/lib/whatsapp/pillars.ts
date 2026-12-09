@@ -16,7 +16,7 @@ export const WHATSAPP_PILLAR_LABELS: Record<
   },
   pull: {
     title: '② 拉取',
-    blurb: '先回「P」或「拉取」睇清單；再回短代號（P1–P8），優先發 PDF／列印頁連結。',
+    blurb: '先回「P」或「拉取」睇清單；再回短代號（P1–P11），優先發 PDF／列印頁／通訊錄／搜尋連結。也可自然句（如「ABC公司十二月財報」「查ABC公司聯絡人」「搜尋 九龍」）。',
   },
   upload: {
     title: '③ 上傳',
@@ -24,27 +24,15 @@ export const WHATSAPP_PILLAR_LABELS: Record<
   },
 }
 
-/** Roadmap rows shown under help when not yet implemented as live skills. */
+/**
+ * Optional roadmap rows for pull/upload menus.
+ * Keep empty in production so help does not advertise unimplemented commands.
+ * Add entries only while a skill is actively being built.
+ */
 export type PlannedWhatsAppSkill = {
   pillar: WhatsAppPillar
   label: string
   note: string
 }
 
-export const PLANNED_WHATSAPP_SKILLS: PlannedWhatsAppSkill[] = [
-  {
-    pillar: 'upload',
-    label: '新建報價單',
-    note: '規劃：回指令後發網頁連結填寫',
-  },
-  {
-    pillar: 'upload',
-    label: '新建項目工作（排程行）',
-    note: '規劃：回指令後發網頁連結填寫',
-  },
-  {
-    pillar: 'upload',
-    label: '新建後加單',
-    note: '規劃：回指令後發網頁連結填寫',
-  },
-]
+export const PLANNED_WHATSAPP_SKILLS: PlannedWhatsAppSkill[] = []

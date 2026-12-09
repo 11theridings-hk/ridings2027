@@ -3,82 +3,60 @@
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import {
+  applyEntityContractOcr,
   createEntityContract,
   deleteEntityContract,
   deleteEntityContractAttachment,
   updateEntityContract,
 } from '@/app/actions/entities'
-import IconTrash from '@/components/IconTrash'
-import { prepareScheduleUploads } from '@/lib/media/client-webp'
+import EntityAttachmentGallery, {
+  type EntityAttachmentThumb,
+} from '@/components/EntityAttachmentGallery'
+import {
+  runEntityDocOcr,
+  uploadEntityScopedFiles,
+} from '@/lib/entity-attachment-upload'
+import EntityContractFields from '@/components/EntityContractFields'
+import {
+  ENTITY_CONTRACT_STATUS_LABEL as STATUS_LABEL,
+  type EntityContractView,
+} from '@/components/entity-contract-types'
 
-export type EntityContractAttachmentView = {
-  id: string
-  fileUrl: string
-  fileName: string | null
-  sourceName: string | null
-}
-
-export type EntityContractView = {
-  id: string
-  title: string
-  counterparty: string | null
-  status: 'DRAFT' | 'ACTIVE' | 'EXPIRED' | 'TERMINATED'
-  startAtInput: string
-  endAtInput: string
-  startAtLabel: string | null
-  endAtLabel: string | null
-  note: string | null
-  attachments: EntityContractAttachmentView[]
-}
+export type { EntityContractAttachmentView, EntityContractView } from '@/components/entity-contract-types'
 
 const inputClass =
   'w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-base sm:text-sm'
-
-const STATUS_LABEL: Record<EntityContractView['status'], string> = {
-  DRAFT: '草稿',
-  ACTIVE: '生效',
-  EXPIRED: '已到期',
-  TERMINATED: '已終止',
-}
-
-async function uploadContractFiles(entityId: string, contractId: string, files: File[]) {
-  if (!files.length) return
-  const prepared = await prepareScheduleUploads(files)
-  if (!prepared.length) throw new Error('轉檔失敗')
-  const res = await fetch('/api/entities/attachments', {
-    method: 'POST',
-    credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      entityId,
-      entityContractId: contractId,
-      files: prepared.map((p) => ({
-        ...p,
-        displayName: p.sourceName.replace(/\.[^.]+$/, ''),
-      })),
-    }),
-  })
-  const json = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null
-  if (!res.ok || json?.ok === false) throw new Error(json?.error || `上傳失敗 HTTP ${res.status}`)
-}
 
 export default function EntityContractsPanel({
   entityId,
   contracts,
   canEdit,
+  aiModuleActive = false,
 }: {
   entityId: string
   contracts: EntityContractView[]
   canEdit: boolean
+  aiModuleActive?: boolean
 }) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState('')
+  const [status, setStatus] = useState('')
   const [openForm, setOpenForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [aiBusyId, setAiBusyId] = useState<string | null>(null)
+  const [createDraft, setCreateDraft] = useState({
+    title: '',
+    counterparty: '',
+    status: 'DRAFT' as EntityContractView['status'],
+    startAt: '',
+    endAt: '',
+    note: '',
+  })
 
   function run(fn: () => Promise<void>) {
     setError('')
+    setStatus('')
     startTransition(async () => {
       try {
         await fn()
@@ -89,13 +67,78 @@ export default function EntityContractsPanel({
     })
   }
 
+  async function ocrCreateFile(file: File) {
+    if (!aiModuleActive) {
+      setError('「AI」板塊尚未開通，無法辨識')
+      return
+    }
+    setAiBusyId('create')
+    setError('')
+    try {
+      const json = await runEntityDocOcr({
+        kind: 'contract',
+        file,
+        onStatus: setStatus,
+      })
+      setCreateDraft((d) => ({
+        ...d,
+        title: String(json.title || d.title),
+        counterparty: String(json.counterparty || d.counterparty),
+        startAt: String(json.startAt || d.startAt),
+        endAt: String(json.endAt || d.endAt),
+        note: String(json.note || d.note),
+      }))
+      setStatus('已套用 AI 辨識到表單（請核對後建立）')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '辨識失敗')
+      setStatus('')
+    } finally {
+      setAiBusyId(null)
+    }
+  }
+
+  async function ocrSavedAttachment(contractId: string, att: EntityAttachmentThumb) {
+    if (!aiModuleActive) {
+      setError('「AI」板塊尚未開通，無法辨識')
+      return
+    }
+    setAiBusyId(att.id)
+    setError('')
+    setStatus('AI 辨識中…')
+    try {
+      const imgRes = await fetch(att.fileUrl || `/api/entities/attachments/${att.id}`, {
+        credentials: 'same-origin',
+      })
+      if (!imgRes.ok) throw new Error('無法讀取附件')
+      const blob = await imgRes.blob()
+      const file = new File([blob], att.fileName || att.sourceName || 'contract.webp', {
+        type: blob.type || 'image/webp',
+      })
+      const json = await runEntityDocOcr({ kind: 'contract', file, onStatus: setStatus })
+      await applyEntityContractOcr(entityId, contractId, {
+        title: String(json.title || '') || undefined,
+        counterparty: String(json.counterparty || '') || undefined,
+        startAt: String(json.startAt || '') || undefined,
+        endAt: String(json.endAt || '') || undefined,
+        note: String(json.note || '') || undefined,
+      })
+      setStatus('已套用 AI 辨識結果')
+      router.refresh()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '辨識失敗')
+      setStatus('')
+    } finally {
+      setAiBusyId(null)
+    }
+  }
+
   return (
     <section className="rounded-2xl border border-zinc-200 bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-zinc-900">合約</h2>
           <p className="mt-1 text-xs text-zinc-500">
-            實體合約紀錄與附件。不會自動產生 Ledger／應收。
+            實體合約紀錄與附件（可 AI 辨識填欄）。不會自動產生 Ledger／應收。
           </p>
         </div>
         {canEdit ? (
@@ -119,11 +162,41 @@ export default function EntityContractsPanel({
             run(async () => {
               await createEntityContract(entityId, fd)
               e.currentTarget.reset()
+              setCreateDraft({
+                title: '',
+                counterparty: '',
+                status: 'DRAFT',
+                startAt: '',
+                endAt: '',
+                note: '',
+              })
               setOpenForm(false)
             })
           }}
         >
-          <ContractFields />
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <label className="inline-flex cursor-pointer items-center rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 font-semibold text-amber-900">
+              {aiBusyId === 'create' ? '辨識中…' : 'AI 辨識填表（PDF／圖）'}
+              <input
+                type="file"
+                accept="application/pdf,image/png,image/jpeg,image/jpg,image/webp,.pdf,.png,.jpg,.jpeg,.webp"
+                className="hidden"
+                disabled={pending || aiBusyId === 'create' || !aiModuleActive}
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  e.target.value = ''
+                  if (file) void ocrCreateFile(file)
+                }}
+              />
+            </label>
+            {!aiModuleActive ? (
+              <span className="text-zinc-500">AI 板塊未開通</span>
+            ) : null}
+          </div>
+          <EntityContractFields
+            values={createDraft}
+            onChange={setCreateDraft}
+          />
           <button
             type="submit"
             disabled={pending}
@@ -134,6 +207,7 @@ export default function EntityContractsPanel({
         </form>
       ) : null}
 
+      {status ? <p className="mt-2 text-xs text-amber-800">{status}</p> : null}
       {error ? <p className="mt-2 text-sm text-red-600">{error}</p> : null}
 
       {contracts.length === 0 ? (
@@ -154,7 +228,7 @@ export default function EntityContractsPanel({
                     })
                   }}
                 >
-                  <ContractFields
+                  <EntityContractFields
                     defaults={{
                       title: c.title,
                       counterparty: c.counterparty || '',
@@ -218,40 +292,24 @@ export default function EntityContractsPanel({
                           }}
                           className="rounded-lg border border-zinc-200 p-1.5 text-zinc-600 disabled:opacity-50"
                         >
-                          <IconTrash className="h-4 w-4" />
+                          刪除
                         </button>
                       </div>
                     ) : null}
                   </div>
 
-                  {c.attachments.length > 0 ? (
-                    <ul className="mt-2 space-y-1 text-xs">
-                      {c.attachments.map((a) => (
-                        <li key={a.id} className="flex items-center justify-between gap-2">
-                          <a
-                            href={a.fileUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="underline text-zinc-800"
-                          >
-                            {a.sourceName || a.fileName || a.id}
-                          </a>
-                          {canEdit ? (
-                            <button
-                              type="button"
-                              disabled={pending}
-                              className="text-red-700"
-                              onClick={() =>
-                                run(() => deleteEntityContractAttachment(entityId, c.id, a.id))
-                              }
-                            >
-                              刪除
-                            </button>
-                          ) : null}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
+                  <EntityAttachmentGallery
+                    attachments={c.attachments}
+                    canManage={canEdit}
+                    aiEnabled={aiModuleActive}
+                    aiBusyId={aiBusyId}
+                    onAi={(att) => void ocrSavedAttachment(c.id, att)}
+                    onDelete={(attachmentId) =>
+                      run(() =>
+                        deleteEntityContractAttachment(entityId, c.id, attachmentId)
+                      )
+                    }
+                  />
 
                   {canEdit ? (
                     <label className="mt-2 inline-flex cursor-pointer items-center rounded-lg border border-zinc-200 px-2 py-1 text-xs font-semibold text-zinc-700">
@@ -267,7 +325,12 @@ export default function EntityContractsPanel({
                           e.target.value = ''
                           if (!files.length) return
                           run(async () => {
-                            await uploadContractFiles(entityId, c.id, files)
+                            await uploadEntityScopedFiles({
+                              entityId,
+                              entityContractId: c.id,
+                              files,
+                              onStatus: setStatus,
+                            })
                           })
                         }}
                       />
@@ -280,77 +343,5 @@ export default function EntityContractsPanel({
         </ul>
       )}
     </section>
-  )
-}
-
-function ContractFields({
-  defaults,
-}: {
-  defaults?: Partial<{
-    title: string
-    counterparty: string
-    status: EntityContractView['status']
-    startAt: string
-    endAt: string
-    note: string
-  }>
-}) {
-  return (
-    <div className="space-y-3">
-      <label className="block text-sm">
-        <span className="mb-1 block text-xs font-medium text-zinc-500">標題</span>
-        <input
-          name="title"
-          required
-          defaultValue={defaults?.title || ''}
-          className={inputClass}
-          placeholder="例如：場地租約 2026"
-        />
-      </label>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm">
-          <span className="mb-1 block text-xs font-medium text-zinc-500">對方</span>
-          <input
-            name="counterparty"
-            defaultValue={defaults?.counterparty || ''}
-            className={inputClass}
-          />
-        </label>
-        <label className="block text-sm">
-          <span className="mb-1 block text-xs font-medium text-zinc-500">狀態</span>
-          <select name="status" defaultValue={defaults?.status || 'DRAFT'} className={inputClass}>
-            {Object.entries(STATUS_LABEL).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm">
-          <span className="mb-1 block text-xs font-medium text-zinc-500">開始</span>
-          <input
-            type="date"
-            name="startAt"
-            defaultValue={defaults?.startAt || ''}
-            className={inputClass}
-          />
-        </label>
-        <label className="block text-sm">
-          <span className="mb-1 block text-xs font-medium text-zinc-500">結束</span>
-          <input
-            type="date"
-            name="endAt"
-            defaultValue={defaults?.endAt || ''}
-            className={inputClass}
-          />
-        </label>
-      </div>
-      <label className="block text-sm">
-        <span className="mb-1 block text-xs font-medium text-zinc-500">備註</span>
-        <textarea name="note" rows={2} defaultValue={defaults?.note || ''} className={inputClass} />
-      </label>
-    </div>
   )
 }
