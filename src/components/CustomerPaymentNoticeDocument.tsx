@@ -57,7 +57,7 @@ export default function CustomerPaymentNoticeDocument({
 }: {
   data: CustomerPaymentNoticeDocument
 }) {
-  const companyName = data.company?.companyName || 'deco sys'
+  const companyName = data.company?.companyName || 'SK-11+'
   const payeeLabel =
     data.scope === 'company'
       ? data.title

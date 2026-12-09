@@ -113,7 +113,7 @@ export function aiRequestHeaders(): Record<string, string> {
       'https://sys2027.up.railway.app'
     ).replace(/\/$/, '')
     headers['HTTP-Referer'] = referer
-    headers['X-Title'] = 'deco-sys'
+    headers['X-Title'] = 'SK-11+'
   }
   return headers
 }

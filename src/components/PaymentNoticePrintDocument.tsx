@@ -95,7 +95,7 @@ export default function PaymentNoticePrintDocument({
 }: {
   data: PaymentNoticeDocument
 }) {
-  const companyName = data.company?.companyName || 'deco sys'
+  const companyName = data.company?.companyName || 'SK-11+'
   const customerName =
     data.customer?.companyName || data.customer?.name || '—'
 
@@ -230,7 +230,7 @@ export default function PaymentNoticePrintDocument({
         {data.company?.footerText ? (
           <div className="footer">{data.company.footerText}</div>
         ) : (
-          <div className="footer">deco sys · Payment Notice</div>
+          <div className="footer">SK-11+ · Payment Notice</div>
         )}
       </article>
     </>

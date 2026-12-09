@@ -1,4 +1,4 @@
-# deco sys 開發日誌
+# SK-11+ 開發日誌
 
 方便下次開工快速接上。每則：**日期｜做了什麼｜關鍵路徑｜注意**。  
 總計劃見 [`DEVELOPMENT_REPORT.md`](./DEVELOPMENT_REPORT.md)。
@@ -16,6 +16,14 @@
 5. WhatsApp／AI 相關：無 token 時規則後備仍要可用；寫入要確認流  
 
 ---
+
+## 2026-12-10
+
+### 品牌更名 SK-11+（2026-12-10）
+
+- 站名／metadata／Open Graph／登入／首頁／BrandMark → **SK-11+**
+- 圖示：`public/brand/sk11-plus-icon.jpg`；`src/app/favicon.ico`、`icon.png`、`apple-icon.png`
+- 列印頁尾、WhatsApp 測試文案、AI `X-Title` 一併更新；package 名仍 `ridings2027`
 
 ## 2026-12-09
 
@@ -331,9 +339,9 @@
 
 ### 品牌
 
-- 站名 **deco sys**；Logo `public/brand/deco-sys-logo.jpg`、`src/app/icon.jpg`
-- 頂欄 `BrandMark`、登入／首頁、metadata icons  
-- PR #7
+- 站名 **SK-11+**（原 deco sys）；Logo `public/brand/sk11-plus-icon.jpg`、`src/app/icon.png`／`apple-icon.png`／`favicon.ico`
+- 頂欄 `BrandMark`、登入／首頁、metadata／Open Graph
+- 歷史：deco sys 初版為 PR #7；Ridings 更名見後續 PR
 
 ### 後加單 PDF 手機直屏
 

@@ -7,14 +7,15 @@ import { getActiveModuleIds, type ModuleId } from '@/lib/modules'
 
 export const metadata: Metadata = {
   title: {
-    default: 'deco sys',
-    template: '%s · deco sys',
+    default: 'SK-11+',
+    template: '%s · SK-11+',
   },
-  description: 'deco sys 工程作業系統：報價、訂單、項目、財務與 WhatsApp',
-  applicationName: 'deco sys',
-  icons: {
-    icon: [{ url: '/brand/deco-sys-logo.jpg', type: 'image/jpeg' }],
-    apple: [{ url: '/brand/deco-sys-logo.jpg' }],
+  description: 'SK-11+ 工程作業系統：報價、訂單、項目、財務與 WhatsApp',
+  applicationName: 'SK-11+',
+  openGraph: {
+    title: 'SK-11+',
+    description: 'SK-11+ 工程作業系統：報價、訂單、項目、財務與 WhatsApp',
+    siteName: 'SK-11+',
   },
 }
 

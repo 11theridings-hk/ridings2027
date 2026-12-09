@@ -75,7 +75,7 @@ export function ScheduleListPrintDocument({
       <style dangerouslySetInnerHTML={{ __html: BASE }} />
       <article id="schedule-list-print-root" className="sched-print-root">
         <h1>工作排程列表</h1>
-        <div className="sub">deco sys · {label} · 共 {items.length} 項 · 香港時間</div>
+        <div className="sub">SK-11+ · {label} · 共 {items.length} 項 · 香港時間</div>
         <table>
           <thead>
             <tr>
@@ -137,7 +137,7 @@ export function ScheduleCalendarPrintDocument({
       <article id="schedule-calendar-print-root" className="sched-print-root">
         <h1>工作排程月曆</h1>
         <div className="sub">
-          deco sys · {label} · {year}/{String(month).padStart(2, '0')} · TimeTree 式總覽 · 香港時間
+          SK-11+ · {label} · {year}/{String(month).padStart(2, '0')} · TimeTree 式總覽 · 香港時間
         </div>
         <div className="cal">
           {['日', '一', '二', '三', '四', '五', '六'].map((d) => (

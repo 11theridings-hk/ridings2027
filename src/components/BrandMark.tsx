@@ -10,7 +10,7 @@ type Props = {
   className?: string
 }
 
-/** deco sys logo + wordmark for header / login / home. */
+/** SK-11+ logo + wordmark for header / login / home. */
 export default function BrandMark({
   href = '/',
   size = 28,
@@ -20,17 +20,15 @@ export default function BrandMark({
   const inner = (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <Image
-        src="/brand/deco-sys-logo.jpg"
-        alt="deco sys"
+        src="/brand/sk11-plus-icon.jpg"
+        alt="SK-11+"
         width={size}
         height={size}
         className="rounded-full object-cover"
         priority
       />
       {showName ? (
-        <span className="text-sm font-semibold tracking-tight text-zinc-900">
-          deco <span className="font-medium text-zinc-600">sys</span>
-        </span>
+        <span className="text-sm font-semibold tracking-tight text-zinc-900">SK-11+</span>
       ) : null}
     </span>
   )

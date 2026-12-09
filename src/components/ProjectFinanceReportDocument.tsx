@@ -365,7 +365,7 @@ export default function ProjectFinanceReportDocument({
         {data.company?.footerText ? (
           <div className="footer">{data.company.footerText}</div>
         ) : (
-          <div className="footer">deco sys · 項目財務報告</div>
+          <div className="footer">SK-11+ · 項目財務報告</div>
         )}
       </article>
     </>

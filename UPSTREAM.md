@@ -9,6 +9,7 @@
 ## Local deltas vs upstream
 
 - Package name `ridings2027`; README ownership note.
+- User-facing brand **SK-11+** (metadata, nav/login, print footers); icon `public/brand/sk11-plus-icon.jpg` + `src/app/{favicon.ico,icon.png,apple-icon.png}` — not upstream `deco sys`.
 - `docs/PORT_FINDINGS_REPORT.md` — port/security findings for both sides.
 - `docs/reference/*.pdf` omitted (link in `docs/reference/README.md`).
 - PDF.js worker loads from jsDelivr instead of vendored `public/vendor/pdf.worker.min.mjs` (Cursor secret-scan).

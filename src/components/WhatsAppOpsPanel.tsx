@@ -200,7 +200,7 @@ export default function WhatsAppOpsPanel({
             name="text"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="留空＝自動產生 [deco sys 測試] …"
+            placeholder="留空＝自動產生 [SK-11+ 測試] …"
             className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm"
           />
         </label>
