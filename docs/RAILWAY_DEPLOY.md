@@ -39,7 +39,7 @@
 | `WA_PROJECT_ID` | Gateway 專案 id（管理台 id，亦係 `轉#` 代碼） | `deco1` |
 | `WA_PROJECT_TOKEN` | Gateway project token（Phase 5 必填才能出站／同步） | |
 | `WA_INBOUND_WEBHOOK_SECRET` | 與 Gateway 註冊 webhook 相同的 HMAC secret | |
-| `APP_BASE_URL` | 對外網址（WhatsApp 付款通知／財務連結） | `https://sys2027.up.railway.app` |
+| `APP_BASE_URL` | 對外網址（WhatsApp 付款通知／財務連結） | `https://sk11-2027.up.railway.app` |
 
 可選：
 
@@ -128,11 +128,14 @@
 3. `/quotes/new` 建報價 → 接受 → 應跳到 `/projects/...`
 4. 沒問題再告訴我，繼續 Phase 2
 
-WhatsApp inbound URL（跟 Gateway 管理台註冊，Whatappbot 指引）：
+WhatsApp inbound URL（跟 Gateway 管理台註冊，Whatappbot 指引 — 用 Ridings 自己嘅 Railway）：
 
-`https://sys2027.up.railway.app/api/whatsapp/inbound`
+`https://sk11-2027.up.railway.app/api/webhooks/whatappbot`
 
-⚠️ Gateway 在雲端時 **不可** 填 `http://127.0.0.1:…`／localhost——閘道打唔到你家機。必須用上面公開 HTTPS。
+（同處理器別名：`/api/whatsapp/inbound`；註冊請用上面 `whatappbot` 路徑。）
+
+⚠️ Gateway 在雲端時 **不可** 填 `http://127.0.0.1:…`／localhost——閘道打唔到你家機。必須用上面公開 HTTPS。  
+⚠️ 不可用上游 `sys2027.up.railway.app`——嗰個係 deco sys，唔係 SK-11+。
 
 管理台：`https://wa-bot-2424242.up.railway.app/admin/`  
 現行專案 id：`deco1`（用戶可用 `轉#deco1`；name 可為 `deco_pro1`）  

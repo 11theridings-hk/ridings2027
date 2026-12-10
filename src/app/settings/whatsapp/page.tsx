@@ -36,8 +36,10 @@ export default async function WhatsAppSettingsPage() {
     /\/$/,
     ''
   )
-  const appBase = (process.env.APP_BASE_URL || 'https://sys2027.up.railway.app').replace(/\/$/, '')
-  const inboundUrl = `${appBase}/api/whatsapp/inbound`
+  const appBase = (process.env.APP_BASE_URL || 'https://sk11-2027.up.railway.app').replace(/\/$/, '')
+  /** Gateway registration URL (user / Whatappbot spelling). Canonical processor also lives at /api/whatsapp/inbound. */
+  const inboundUrl = `${appBase}/api/webhooks/whatappbot`
+  const legacyInboundUrl = `${appBase}/api/whatsapp/inbound`
   const projectId = process.env.WA_PROJECT_ID?.trim() || 'deco1'
 
   const configured = {
@@ -258,11 +260,16 @@ export default async function WhatsAppSettingsPage() {
           </div>
           <div>
             <dt className="text-xs text-zinc-500">APP_BASE_URL</dt>
-            <dd>{configured.hasAppBase ? appBase : '未設定（預設用 sys2027.up.railway.app）'}</dd>
+            <dd>
+              {configured.hasAppBase ? appBase : '未設定（預設用 sk11-2027.up.railway.app）'}
+            </dd>
           </div>
           <div className="sm:col-span-2">
             <dt className="text-xs text-zinc-500">入站 Webhook URL（填管理台）</dt>
             <dd className="break-all font-mono text-xs text-zinc-800">{inboundUrl}</dd>
+            <dd className="mt-1 break-all font-mono text-[11px] text-zinc-500">
+              同處理器別名：{legacyInboundUrl}
+            </dd>
           </div>
         </dl>
         <p className="mt-4 text-xs text-zinc-500">

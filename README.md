@@ -53,7 +53,9 @@ npm run dev
 
 | Host | Brand you will see |
 |------|--------------------|
-| Ridings Railway (`APP_BASE_URL`) | **SK-11+** + yacht R icon |
+| [`sk11-2027.up.railway.app`](https://sk11-2027.up.railway.app) (`APP_BASE_URL`) | **SK-11+** + yacht R icon |
 | [`sys2027.up.railway.app`](https://sys2027.up.railway.app) (upstream only) | **deco sys** + purple deco logo |
+
+Gateway webhook（註冊用）：`https://sk11-2027.up.railway.app/api/webhooks/whatappbot`（別名 `/api/whatsapp/inbound`）。
 
 If an iOS share sheet still shows deco after opening the Ridings URL, hard-refresh / remove the home-screen PWA shortcut so Safari re-reads icons.

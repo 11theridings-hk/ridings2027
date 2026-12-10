@@ -10,6 +10,8 @@ import {
  * WhatsApp Gateway inbound webhook (Whatappbot contract).
  * Verify HMAC on raw body → dedupe eventId → ack 2xx quickly → process async.
  * Gateway AbortSignal timeout is 8000ms; do not wait for AI / outbound inside the request.
+ *
+ * Ridings Gateway registration URL is `/api/webhooks/whatappbot` (same POST handler).
  */
 export async function POST(request: Request) {
   const { isModuleActive } = await import('@/lib/modules')
