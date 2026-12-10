@@ -142,11 +142,15 @@ WhatsApp inbound URL（跟 Gateway 管理台註冊，Whatappbot 指引 — 用 R
 現行專案 id：`deco1`（用戶可用 `轉#deco1`；name 可為 `deco_pro1`）  
 建立／輪換後把一次顯示的 `token`／`inboundWebhookSecret` 填入 Railway 的 `WA_PROJECT_TOKEN`／`WA_INBOUND_WEBHOOK_SECRET`（切勿貼到 chat／git）。
 
-設定頁「設定 → WhatsApp」可同步 routing／探測 health。Cron：
+設定頁「設定 → WhatsApp」可同步 routing／探測 health。Cron（建議三個排程；詳見 Project 文件 `docs/railway-cron-setup.md`）：
 
-`POST /api/cron/reminders`（`Authorization: Bearer <CRON_SECRET>`）→ 應付應收日報＋財務變動日報＋排程群組 D-7 預告＋未完成事項日報＋實體事項到期＋實體合約到期（7 日內／已過期仍 ACTIVE）。
+| 排程 | Method／URL | 用途 |
+|------|-------------|------|
+| **每小時** | `POST /api/cron/reminders` | 個人記事提前提醒／到期 DM（`remindBeforeMinutes`；至少每小時一次）＋其餘冪等 digest |
+| **每日**（建議 HKT 08:00） | `POST /api/cron/reminders` | 應付應收／財務變動／排程 D-7／未完成事項／實體事項與合約／個人 N 日匯報 |
+| **每週一**（建議 HKT 09:00） | `POST /api/cron/ops-review` | 上週運作日誌檢討（無 OpenAI 則僅統計） |
 
-`POST /api/cron/ops-review`（同上 secret；建議每週一）→ 聚合運作日誌產出上週檢討報告（無 OpenAI 則僅統計）。  
+Header 一律：`Authorization: Bearer <CRON_SECRET>`。Base：`https://sk11-2027.up.railway.app`。  
 另有寫入即推（唔經 cron）：排程／日誌 → 群組；報價／後加／封存／收支／用戶變動 → 財務員或管理員 DM（`src/lib/reminders/event-notify.ts`）。
 
 正式接駁文件：`docs/reference/whatappbot-integration-guide.pdf`

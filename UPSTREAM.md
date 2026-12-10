@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|--------|
 | Upstream | https://github.com/deco-pro1234/sys2027 |
-| Synced to | `391353f` (personal notes/ledger WhatsApp M1–M4 + due digest #144; home overview modules #141; login no default email #145; prior: `ca58799` PDF brand/signature + WA Gateway stamp) |
+| Synced to | `5e91e28` (personal remind-before + N-day agenda digest + ledger report / tab nav #146; prior: `391353f` personal WA M1–M4 + due digest #144 / home modules #141 / login empty email #145) |
 | Owned copy | https://github.com/11theridings-hk/ridings2027 |
 
 ## Local deltas vs upstream
