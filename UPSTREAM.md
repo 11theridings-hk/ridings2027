@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|--------|
 | Upstream | https://github.com/deco-pro1234/sys2027 |
-| Synced to | `9912359` (global fuzzy search #136 / WA P11; prior: maintainability waves 1–11, entity contacts/OCR, ledger recurring, finance audit export, WA P9–P10) |
+| Synced to | `7d21271` (contacts + personal modules / storefront #138–#139; search quote lines + all records; entity preview / report cols / audit CJK; prior: `9912359` global fuzzy search #136 / WA P11) |
 | Owned copy | https://github.com/11theridings-hk/ridings2027 |
 
 ## Local deltas vs upstream
