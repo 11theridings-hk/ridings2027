@@ -42,17 +42,27 @@ function asPlainJson<T>(value: T): T {
   }
 }
 
-export async function syncWhatsAppRoutingAction(): Promise<{
+export async function syncWhatsAppRoutingAction(opts?: {
+  phonesOnly?: boolean
+}): Promise<{
   ok: boolean
   error?: string
+  phonesOnly?: boolean
 }> {
   const session = await requireSession()
   await requireModule('whatsapp')
   requireCapability(session, 'manageWhatsApp')
-  const result = await trySyncRoutingToGateway()
+  const phonesOnly = Boolean(opts?.phonesOnly)
+  const result = await trySyncRoutingToGateway({ phonesOnly })
   revalidatePath('/settings/whatsapp')
-  if (!result.ok) return { ok: false, error: result.error || 'Gateway 同步失敗' }
-  return { ok: true }
+  if (!result.ok) {
+    return {
+      ok: false,
+      phonesOnly: result.phonesOnly,
+      error: result.error || 'Gateway 同步失敗',
+    }
+  }
+  return { ok: true, phonesOnly }
 }
 
 /** Save company-wide default WhatsApp group (大眾群) from Settings → WhatsApp. */

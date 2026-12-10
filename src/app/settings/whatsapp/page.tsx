@@ -236,6 +236,10 @@ export default async function WhatsAppSettingsPage() {
             用戶頁填電話（純數字如 8529…）並加入白名單 → 同步 Routing → WhatsApp 私訊「幫助」
             {ready ? '' : '（密鑰齊先會通）'}
           </li>
+          <li>
+            若同步出現 <code className="rounded bg-white/80 px-1">409 routing_conflict</code>
+            ：群組 JID 已被其他 Gateway 專案占用（如 deco1），跨專案互斥、勿強搶。先按「只同步電話白名單」，或到管理台從占用專案移除該群後再完整同步。
+          </li>
         </ol>
       </section>
 

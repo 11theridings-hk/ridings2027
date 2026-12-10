@@ -48,22 +48,28 @@ export default function WhatsAppOpsPanel({
     [testPresets, kind]
   )
 
-  function sync() {
+  function sync(phonesOnly = false) {
     setError('')
     setMessage('')
     startTransition(async () => {
       try {
-        const result = await syncWhatsAppRoutingAction()
+        const result = await syncWhatsAppRoutingAction({ phonesOnly })
         if (!result.ok) {
           setError(result.error || '同步失敗')
           return
         }
-        setMessage('已同步白名單／群組至 Gateway。')
+        setMessage(
+          phonesOnly
+            ? '已同步電話白名單至 Gateway（略過群組；群組仍可能留在其他專案）。'
+            : '已同步白名單／群組至 Gateway。'
+        )
       } catch (err) {
         setError(actionErrorMessage(err, '同步失敗'))
       }
     })
   }
+
+  const showPhonesOnlyHint = /routing_conflict|路由衝突/i.test(error)
 
   function probeGateway() {
     setError('')
@@ -127,10 +133,19 @@ export default function WhatsAppOpsPanel({
         <button
           type="button"
           disabled={pending}
-          onClick={sync}
+          onClick={() => sync(false)}
           className="rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
         >
           {pending ? '處理中…' : '同步 Routing 至 Gateway'}
+        </button>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => sync(true)}
+          className="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 disabled:opacity-50"
+          title="群組 JID 跨專案互斥；電話可多專案並列。遇 routing_conflict 時用此略過群組。"
+        >
+          {pending ? '處理中…' : '只同步電話白名單'}
         </button>
         <button
           type="button"
@@ -141,6 +156,14 @@ export default function WhatsAppOpsPanel({
           探測 Gateway
         </button>
       </div>
+
+      {showPhonesOnlyHint ? (
+        <p className="rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs text-amber-950">
+          <strong>routing_conflict</strong>
+          ：Gateway 拒絕把<strong>群組</strong>掛到本專案（多半仍掛在 deco1 等其他專案）。本系統<strong>不會強搶</strong>
+          。請到 Gateway 管理台從占用專案移除該群，或先按「只同步電話白名單」讓私訊／轉#sk11a 先通。
+        </p>
+      ) : null}
 
       <form
         onSubmit={sendTest}
