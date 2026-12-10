@@ -4,7 +4,7 @@ export function getAppBaseUrl() {
     process.env.APP_BASE_URL ||
     process.env.NEXT_PUBLIC_APP_URL ||
     process.env.RAILWAY_PUBLIC_DOMAIN ||
-    'https://sys2027.up.railway.app'
+    'https://sk11-2027.up.railway.app'
   const withScheme = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`
   return withScheme.replace(/\/$/, '')
 }

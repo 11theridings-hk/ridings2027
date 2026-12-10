@@ -110,7 +110,7 @@ export function aiRequestHeaders(): Record<string, string> {
     const referer = (
       process.env.APP_BASE_URL ||
       process.env.NEXT_PUBLIC_APP_URL ||
-      'https://sys2027.up.railway.app'
+      'https://sk11-2027.up.railway.app'
     ).replace(/\/$/, '')
     headers['HTTP-Referer'] = referer
     headers['X-Title'] = 'SK-11+'
