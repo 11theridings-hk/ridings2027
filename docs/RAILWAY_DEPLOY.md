@@ -130,9 +130,9 @@
 
 WhatsApp inbound URL（跟 Gateway 管理台註冊，Whatappbot 指引 — 用 Ridings 自己嘅 Railway）：
 
-`https://sk11-2027.up.railway.app/api/webhooks/whatappbot`
+`https://sk11-2027.up.railway.app/api/whatsapp/inbound`
 
-（同處理器別名：`/api/whatsapp/inbound`；註冊請用上面 `whatappbot` 路徑。）
+（同處理器別名／可選：`/api/webhooks/whatappbot`；註冊請用上面標準 inbound 路徑。）
 
 ⚠️ Gateway 在雲端時 **不可** 填 `http://127.0.0.1:…`／localhost——閘道打唔到你家機。必須用上面公開 HTTPS。  
 ⚠️ 不可用上游 `sys2027.up.railway.app`——嗰個係 deco sys，唔係 SK-11+。
