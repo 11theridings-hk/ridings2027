@@ -33,13 +33,26 @@ function resolveTestDestination(kind: string, rawTo: string) {
   return { kind: 'dm' as const, to: phone }
 }
 
-export async function syncWhatsAppRoutingAction() {
+/** Flight-safe snapshot — avoid Server Action serialization failures → React #441 in prod. */
+function asPlainJson<T>(value: T): T {
+  try {
+    return JSON.parse(JSON.stringify(value)) as T
+  } catch {
+    return null as T
+  }
+}
+
+export async function syncWhatsAppRoutingAction(): Promise<{
+  ok: boolean
+  error?: string
+}> {
   const session = await requireSession()
   await requireModule('whatsapp')
   requireCapability(session, 'manageWhatsApp')
   const result = await trySyncRoutingToGateway()
   revalidatePath('/settings/whatsapp')
-  if (!result.ok) throw new Error(result.error || 'Gateway 同步失敗')
+  if (!result.ok) return { ok: false, error: result.error || 'Gateway 同步失敗' }
+  return { ok: true }
 }
 
 /** Save company-wide default WhatsApp group (大眾群) from Settings → WhatsApp. */
@@ -112,7 +125,7 @@ export async function probeWhatsAppGatewayAction() {
     routingError = 'WA_PROJECT_TOKEN 未設定'
   }
 
-  return {
+  return asPlainJson({
     baseUrl,
     projectId: process.env.WA_PROJECT_ID || null,
     hasToken,
@@ -121,24 +134,48 @@ export async function probeWhatsAppGatewayAction() {
     healthError,
     routing,
     routingError,
-  }
+  })
 }
 
+export type SendWhatsAppTestResult =
+  | {
+      ok: true
+      kind: 'group' | 'dm'
+      to: string
+      text: string
+      idempotencyKey: string
+      messageId: string | null
+      enqueue: unknown
+      deliveryStatus: unknown
+      auditError?: string
+    }
+  | { ok: false; error: string }
+
 /** Ops test: enqueue one outbound text to a group JID or phone via Gateway. */
-export async function sendWhatsAppTestMessageAction(formData: FormData) {
+export async function sendWhatsAppTestMessageAction(
+  formData: FormData
+): Promise<SendWhatsAppTestResult> {
   const session = await requireSession()
   await requireModule('whatsapp')
   requireCapability(session, 'manageWhatsApp')
 
   if (!process.env.WA_PROJECT_TOKEN?.trim()) {
-    throw new Error('WA_PROJECT_TOKEN 未設定，無法出站')
+    return { ok: false, error: 'WA_PROJECT_TOKEN 未設定，無法出站' }
   }
 
-  const kind = String(formData.get('kind') || 'group').trim().toLowerCase()
-  const rawTo = String(formData.get('to') || '').trim()
-  const customText = String(formData.get('text') || '').trim()
-  const dest = resolveTestDestination(kind, rawTo)
+  let dest: { kind: 'group' | 'dm'; to: string }
+  try {
+    const kind = String(formData.get('kind') || 'group').trim().toLowerCase()
+    const rawTo = String(formData.get('to') || '').trim()
+    dest = resolveTestDestination(kind, rawTo)
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : '目的地無效',
+    }
+  }
 
+  const customText = String(formData.get('text') || '').trim()
   const stamp = new Date().toLocaleString('zh-HK', { timeZone: 'Asia/Hong_Kong' })
   const text =
     customText ||
@@ -157,9 +194,10 @@ export async function sendWhatsAppTestMessageAction(formData: FormData) {
       sent.json && typeof sent.json === 'object' && 'error' in sent.json
         ? String((sent.json as { error?: string }).error || '')
         : ''
-    throw new Error(
-      `出站失敗（HTTP ${sent.status}${errCode ? ` · ${errCode}` : ''}）`
-    )
+    return {
+      ok: false,
+      error: `出站失敗（HTTP ${sent.status}${errCode ? ` · ${errCode}` : ''}）`,
+    }
   }
 
   const messageId =
@@ -182,15 +220,21 @@ export async function sendWhatsAppTestMessageAction(formData: FormData) {
     }
   }
 
-  await writeAudit({
-    entityType: 'WhatsApp',
-    entityId: dest.to,
-    action: 'CREATE',
-    summary: `測試出站 ${dest.kind} → ${dest.to}`,
-    actorId: session.userId,
-  })
+  // Gateway already accepted the message — never fail the action on audit/serialization.
+  let auditError: string | undefined
+  try {
+    await writeAudit({
+      entityType: 'WhatsApp',
+      entityId: dest.to,
+      action: 'CREATE',
+      summary: `測試出站 ${dest.kind} → ${dest.to}`,
+      actorId: session.userId,
+    })
+  } catch (err) {
+    auditError = err instanceof Error ? err.message : 'audit_failed'
+  }
 
-  return {
+  return asPlainJson({
     ok: true as const,
     kind: dest.kind,
     to: dest.to,
@@ -199,5 +243,6 @@ export async function sendWhatsAppTestMessageAction(formData: FormData) {
     messageId: messageId || null,
     enqueue: sent.json,
     deliveryStatus: status,
-  }
+    ...(auditError ? { auditError } : {}),
+  })
 }

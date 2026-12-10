@@ -13,6 +13,16 @@ export type TestPreset = {
   value: string
 }
 
+/** Production Flight often turns thrown Server Action errors into React #441. */
+function actionErrorMessage(err: unknown, fallback: string) {
+  if (!(err instanceof Error)) return fallback
+  const msg = err.message || ''
+  if (/Minified React error #441|Server Components render/i.test(msg)) {
+    return `${fallback}（伺服器內部錯誤；若 Gateway 已回 200，訊息可能已送出，請查 Railway logs）`
+  }
+  return msg || fallback
+}
+
 export default function WhatsAppOpsPanel({
   testPresets = [],
 }: {
@@ -43,10 +53,14 @@ export default function WhatsAppOpsPanel({
     setMessage('')
     startTransition(async () => {
       try {
-        await syncWhatsAppRoutingAction()
+        const result = await syncWhatsAppRoutingAction()
+        if (!result.ok) {
+          setError(result.error || '同步失敗')
+          return
+        }
         setMessage('已同步白名單／群組至 Gateway。')
       } catch (err) {
-        setError(err instanceof Error ? err.message : '同步失敗')
+        setError(actionErrorMessage(err, '同步失敗'))
       }
     })
   }
@@ -66,7 +80,7 @@ export default function WhatsAppOpsPanel({
           setMessage('Gateway health／routing 正常。')
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : '探測失敗')
+        setError(actionErrorMessage(err, '探測失敗'))
       }
     })
   }
@@ -77,13 +91,25 @@ export default function WhatsAppOpsPanel({
     setMessage('')
     setTestResult('')
     const fd = new FormData(e.currentTarget)
+    // Controlled radios are not always reliable in FormData — force kind from state.
+    fd.set('kind', kind)
+    fd.set('to', to)
+    if (text.trim()) fd.set('text', text.trim())
     startTransition(async () => {
       try {
         const result = await sendWhatsAppTestMessageAction(fd)
-        setMessage(`已排隊測試訊息 → ${result.to}`)
+        if (!result.ok) {
+          setError(result.error)
+          return
+        }
+        setMessage(
+          result.auditError
+            ? `已排隊測試訊息 → ${result.to}（審計寫入失敗：${result.auditError}）`
+            : `已排隊測試訊息 → ${result.to}`
+        )
         setTestResult(JSON.stringify(result, null, 2))
       } catch (err) {
-        setError(err instanceof Error ? err.message : '測試發送失敗')
+        setError(actionErrorMessage(err, '測試發送失敗'))
       }
     })
   }
@@ -129,11 +155,12 @@ export default function WhatsAppOpsPanel({
           ；個人用純數字電話（如 8529…）。發送前建議先同步 Routing；agent 須 online。
         </p>
 
+        <input type="hidden" name="kind" value={kind} />
+
         <div className="flex flex-wrap gap-3 text-sm">
           <label className="inline-flex items-center gap-1.5">
             <input
               type="radio"
-              name="kind"
               value="group"
               checked={kind === 'group'}
               onChange={() => {
@@ -147,7 +174,6 @@ export default function WhatsAppOpsPanel({
           <label className="inline-flex items-center gap-1.5">
             <input
               type="radio"
-              name="kind"
               value="dm"
               checked={kind === 'dm'}
               onChange={() => {
