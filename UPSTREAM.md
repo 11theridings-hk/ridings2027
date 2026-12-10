@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|--------|
 | Upstream | https://github.com/deco-pro1234/sys2027 |
-| Synced to | `ca58799` (PDF company branding + signature/stamp #142; WA multi-source Gateway id/name stamp #143; prior: `7d21271` contacts/personal storefront) |
+| Synced to | `391353f` (personal notes/ledger WhatsApp M1–M4 + due digest #144; home overview modules #141; login no default email #145; prior: `ca58799` PDF brand/signature + WA Gateway stamp) |
 | Owned copy | https://github.com/11theridings-hk/ridings2027 |
 
 ## Local deltas vs upstream
