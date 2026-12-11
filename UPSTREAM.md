@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|--------|
 | Upstream | https://github.com/deco-pro1234/sys2027 |
-| Synced to | `e9305ae` (multi-currency fund pools + FX + ledger query filters #149–#157; prior: `3ed9f7c` personal ledger CSV import + edit-then-delete #147) |
+| Synced to | `4c315ca` (form reset after await without currentTarget #158; prior: `e9305ae` multi-currency + ledger query #149–#157) |
 | Owned copy | https://github.com/11theridings-hk/ridings2027 |
 
 ## Local deltas vs upstream
