@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|--------|
 | Upstream | https://github.com/deco-pro1234/sys2027 |
-| Synced to | `4c315ca` (form reset after await without currentTarget #158; prior: `e9305ae` multi-currency + ledger query #149–#157) |
+| Synced to | `2fff5a8` (schedule PDF line breaks #165; prior: `4c315ca` form reset #158; quote/ledger tabs, audit Excel + attachments #148, #159–#164) |
 | Owned copy | https://github.com/11theridings-hk/ridings2027 |
 
 ## Local deltas vs upstream
