@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|--------|
 | Upstream | https://github.com/deco-pro1234/sys2027 |
-| Synced to | `9785849` (due-urgency list colors; prior: `2fff5a8` schedule PDF line breaks #165; WhatsApp multi-currency W7 #156) |
+| Synced to | `a292e59` (entity PDF originals intact; prior: `9785849` due-urgency list colors; `2fff5a8` schedule PDF line breaks #165; WhatsApp multi-currency W7 #156) |
 | Owned copy | https://github.com/11theridings-hk/ridings2027 |
 
 ## Local deltas vs upstream
