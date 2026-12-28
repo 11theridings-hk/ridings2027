@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|--------|
 | Upstream | https://github.com/deco-pro1234/sys2027 |
-| Synced to | `a292e59` (entity PDF originals intact; prior: `9785849` due-urgency list colors; `2fff5a8` schedule PDF line breaks #165; WhatsApp multi-currency W7 #156) |
+| Synced to | `6830096` (entity AR/AP FIFO settlement; `4d13c38` change contact on in-progress projects; prior: `a292e59` entity PDF originals intact; `9785849` due-urgency list colors) |
 | Owned copy | https://github.com/11theridings-hk/ridings2027 |
 
 ## Local deltas vs upstream
@@ -15,6 +15,7 @@
 - `docs/PORT_FINDINGS_REPORT.md` — port/security findings for both sides.
 - `docs/DATA_MIGRATION_FROM_SK11.md` — SK11 ETL notes (Ridings-only).
 - `docs/reference/*.pdf` omitted (link in `docs/reference/README.md`).
+- Entity settlement fixes: `payEntityPayables` rolls back overpayments inside the transaction; `EntityPayablePayForm` resets without `currentTarget`; `LedgerEntryForm` clears entity state after save; unlinked `應收收款` income is still accepted.
 - PDF.js worker loads from jsDelivr instead of vendored `public/vendor/pdf.worker.min.mjs` (Cursor secret-scan).
 
 To resync later:
