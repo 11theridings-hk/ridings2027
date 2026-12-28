@@ -24,13 +24,15 @@ export default function EntityPayablePayForm({
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    const form = e.currentTarget
     setPending(true)
     setError('')
     try {
-      const fd = new FormData(e.currentTarget)
-      await payEntityPayables(entityId, fd)
+      const fd = new FormData(form)
+      const result = await payEntityPayables(entityId, fd)
+      if (result.error) throw new Error(result.error)
       router.refresh()
-      e.currentTarget.reset()
+      form.reset()
     } catch (err) {
       setError(err instanceof Error ? err.message : '付款失敗')
     } finally {

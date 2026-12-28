@@ -70,18 +70,18 @@ export async function createLedgerEntry(formData: FormData) {
     projectCode = project.code
   }
 
-  const wantReduce =
+  const reduceRequested =
     formData.get('reducesReceivable') === '1' ||
     formData.get('reducesReceivable') === 'on' ||
-    formData.get('reducesReceivable') === 'true' ||
-    categoryImpliesReducesReceivable(category)
+    formData.get('reducesReceivable') === 'true'
+  const wantReduce = reduceRequested || categoryImpliesReducesReceivable(category)
   const { resolveOptionalEntityId } = await import('@/lib/entities')
   const entityId = await resolveOptionalEntityId(formData.get('entityId'))
 
   const reducesReceivable =
     type === 'INCOME' && wantReduce && Boolean(projectId || entityId)
 
-  if (wantReduce && type === 'INCOME' && !projectId && !entityId) {
+  if (reduceRequested && type === 'INCOME' && !projectId && !entityId) {
     throw new Error('沖減應收須關聯項目或實體')
   }
   // Settling AR via ledger must match recordPayment's manageFinance gate.
@@ -415,19 +415,30 @@ export async function payEntityPayables(entityId: string, formData: FormData) {
   const { listEntitySubtreeIds } = await import('@/lib/entity-tree')
   const entityIds = await listEntitySubtreeIds(entityId)
 
-  const result = await prisma.$transaction(async (tx) => {
-    return applyPaymentToPayablesFifo(tx, {
-      entityIds,
-      amount,
-      paidAt,
-      note,
-      paymentMethod,
+  const overpaid = new Error('overpaid')
+  let leftover = 0
+  const result = await prisma
+    .$transaction(async (tx) => {
+      const applied = await applyPaymentToPayablesFifo(tx, {
+        entityIds,
+        amount,
+        paidAt,
+        note,
+        paymentMethod,
+      })
+      if (applied.leftover > 0.009) {
+        leftover = applied.leftover
+        throw overpaid
+      }
+      return applied
     })
-  })
-  if (result.leftover > 0.009) {
-    throw new Error(
-      `付款超過未付合計（多出 $${result.leftover.toFixed(2)}）。請調低金額。`
-    )
+    .catch((err: unknown) => {
+      if (err === overpaid) return null
+      throw err
+    })
+  // Returned so the production UI shows the message instead of React #441.
+  if (!result) {
+    return { error: `付款超過未付合計（多出 $${leftover.toFixed(2)}）。請調低金額。` }
   }
 
   await writeAudit({
@@ -439,6 +450,7 @@ export async function payEntityPayables(entityId: string, formData: FormData) {
   })
 
   revalidateFinancePaths(null, entityId)
+  return { error: null }
 }
 
 /**

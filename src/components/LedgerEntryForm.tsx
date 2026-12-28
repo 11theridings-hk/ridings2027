@@ -213,6 +213,8 @@ export default function LedgerEntryForm({
       setLinkProject(Boolean(defaultProjectId) || lockProject)
       setReducesReceivable(false)
       setIsPayable(false)
+      setReducesPayable(false)
+      setEntityId(defaultEntityId || '')
       setAttachments([])
       setStatus('')
       router.refresh()
